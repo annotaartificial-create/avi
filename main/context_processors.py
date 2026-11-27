@@ -53,12 +53,9 @@ def site_settings(request):
         'site_settings': settings_obj,
         'min_deposit_amount': min_dep,
         'max_deposit_amount': max_dep,
-<<<<<<< HEAD
         'mobiletz_tzs_per_kes': tzs_per_kes,
         'mobiletz_min_deposit_tzs': min_dep_tzs,
         'mobiletz_max_deposit_tzs': max_dep_tzs,
-=======
         'min_withdrawal_amount': min_wth,
         'max_withdrawal_amount': max_wth,
->>>>>>> 7df4e6ca824f92d99fe2677a6ed7bca9c2cacf69
     }
