@@ -33,6 +33,14 @@ class MobileTzProvider(BasePaymentProvider):
     SUPPORTED_PROVIDERS = ("VODACOM", "YAS", "AIRTEL", "HALOTEL")
     PHONE_REGEX = re.compile(r"^255[67][0-9]{8}$")
     MAX_AMOUNT_TZS = Decimal("100000000")
+    PAID_STATUSES = frozenset({
+        "COMPLETED", "COMPLETE", "SUCCESS", "SUCCESSFUL", "SUCCEEDED",
+        "PAID", "CONFIRMED", "SETTLED", "APPROVED",
+    })
+    FAILED_STATUSES = frozenset({
+        "FAILED", "FAIL", "REJECTED", "CANCELLED", "CANCELED",
+        "EXPIRED", "DECLINED", "TIMEOUT", "TIMED_OUT", "ERROR",
+    })
 
     def _get_credentials(self) -> dict[str, str]:
         api_key = (
@@ -264,8 +272,21 @@ class MobileTzProvider(BasePaymentProvider):
                 logger.error("MobileTz status query network error for %s: %s", identifier, exc)
                 continue
 
+            logger.info("MobileTz status response [%s] for %s: %s", resp.status_code, identifier, resp.text[:500])
+
             if resp.status_code == 404:
                 continue
+
+            if resp.status_code in (401, 403):
+                try:
+                    err_data = resp.json()
+                except ValueError:
+                    err_data = {}
+                raise PaymentProviderError(
+                    self._extract_error_message(err_data, resp.status_code),
+                    code=str(resp.status_code),
+                    payload=err_data if isinstance(err_data, dict) else {},
+                )
 
             try:
                 resp_json = resp.json()
@@ -280,16 +301,28 @@ class MobileTzProvider(BasePaymentProvider):
             return TransactionStatusResult(
                 status="pending",
                 provider_reference=provider_reference or resource_location,
-                reason="Transaction is still processing. Please wait a moment and click Check Status again.",
-                raw_response={"status_code": last_http_code, "note": "Transaction not yet found"},
+                reason=f"Transaction is still processing (HTTP {last_http_code}). Please wait a moment and click Check Status again.",
+                raw_response={"status_code": last_http_code, "note": "Transaction not yet found or awaiting confirmation"},
             )
 
         tx_data = data.get("data") if isinstance(data.get("data"), dict) else data
-        raw_status = str(tx_data.get("status") or data.get("status") or "").strip().upper()
+        if isinstance(tx_data.get("transaction"), dict):
+            tx_data = tx_data["transaction"]
+
+        raw_status = str(
+            tx_data.get("status")
+            or tx_data.get("transaction_status")
+            or tx_data.get("payment_status")
+            or tx_data.get("state")
+            or data.get("status")
+            or ""
+        ).strip().upper()
+        is_paid_flag = tx_data.get("paid") is True or data.get("paid") is True
         tx_ref = str(tx_data.get("reference") or provider_reference or "").strip()
-        tx_id = str(tx_data.get("transaction_id") or "").strip()
+        tx_id = str(tx_data.get("transaction_id") or tx_data.get("id") or "").strip()
         receipt = str(
             tx_data.get("receipt_number")
+            or tx_data.get("mpesa_receipt")
             or tx_data.get("provider_reference")
             or tx_ref
             or tx_id
@@ -297,11 +330,12 @@ class MobileTzProvider(BasePaymentProvider):
         reason = str(
             tx_data.get("reason")
             or tx_data.get("result_desc")
+            or tx_data.get("status_description")
             or data.get("message")
             or f"Status: {raw_status or 'PENDING'}"
         ).strip()
 
-        if raw_status in ("COMPLETED", "SUCCESS", "SUCCEEDED", "PAID"):
+        if is_paid_flag or raw_status in self.PAID_STATUSES:
             return TransactionStatusResult(
                 status="paid",
                 provider_reference=tx_ref or tx_id,
@@ -310,7 +344,7 @@ class MobileTzProvider(BasePaymentProvider):
                 raw_response=data,
             )
 
-        if raw_status in ("FAILED", "REJECTED", "CANCELLED", "CANCELED", "EXPIRED"):
+        if raw_status in self.FAILED_STATUSES:
             return TransactionStatusResult(
                 status="rejected",
                 provider_reference=tx_ref or tx_id,
@@ -369,7 +403,13 @@ class MobileTzProvider(BasePaymentProvider):
             or provider_ref
         ).strip()
 
-        status_text = str(tx_data.get("status") or payload.get("status") or "").strip().upper()
+        status_text = str(
+            tx_data.get("status")
+            or tx_data.get("transaction_status")
+            or tx_data.get("payment_status")
+            or payload.get("status")
+            or ""
+        ).strip().upper()
         reason = str(
             tx_data.get("reason")
             or tx_data.get("result_desc")
@@ -377,9 +417,9 @@ class MobileTzProvider(BasePaymentProvider):
             or f"Status: {status_text or 'PENDING'}"
         ).strip()
 
-        if status_text in ("COMPLETED", "SUCCESS", "SUCCEEDED", "PAID"):
+        if tx_data.get("paid") is True or payload.get("paid") is True or status_text in self.PAID_STATUSES:
             normalized_status = "paid"
-        elif status_text in ("FAILED", "REJECTED", "CANCELLED", "CANCELED", "EXPIRED"):
+        elif status_text in self.FAILED_STATUSES:
             normalized_status = "rejected"
         else:
             normalized_status = "pending"

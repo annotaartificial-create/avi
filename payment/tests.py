@@ -451,6 +451,7 @@ class TanzaniaDepositViewTests(TestCase):
         MOBILETZ_API_KEY="test_tz_pub_key",
         MOBILETZ_API_SECRET="test_tz_sec_key",
         MOBILETZ_TZS_PER_KES=Decimal("20"),
+        MOBILETZ_MIN_DEPOSIT_TZS=Decimal("100"),
     )
     @patch("payment.providers.mobiletz.requests.post")
     def test_initiate_tz_deposit_view_uses_mobiletz_alongside_active_provider(self, mock_post):

@@ -246,6 +246,8 @@ def initiate_tz_deposit_view(request):
 
     try:
         provider = get_payment_provider("mobiletz")
+        if not isinstance(provider, MobileTzProvider):
+            raise PaymentProviderError("Configured 'mobiletz' provider is invalid.")
     except Exception as exc:
         logger.error("Failed to resolve mobiletz payment provider: %s", exc)
         return JsonResponse({"success": False, "error": f"Payment gateway configuration error: {exc}"}, status=500)
@@ -359,6 +361,8 @@ def _perform_direct_status_check(ledger: PaymentLedger) -> JsonResponse:
                 or ledger.raw_response.get("Reference")
                 or ledger.raw_response.get("response", {}).get("Reference")
                 or ledger.raw_response.get("response", {}).get("reference")
+                or ledger.raw_response.get("data", {}).get("transaction_id")
+                or ledger.raw_response.get("data", {}).get("reference")
                 or ""
             ).strip()
 
@@ -396,6 +400,9 @@ def _perform_direct_status_check(ledger: PaymentLedger) -> JsonResponse:
             })
 
         else:
+            if query_result.reason:
+                ledger.description = query_result.reason[:255]
+                ledger.save(update_fields=["description", "updated_at"])
             return JsonResponse({
                 "status": "PENDING",
                 "reference": ledger.reference,
