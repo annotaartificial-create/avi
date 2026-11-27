@@ -350,8 +350,3 @@ django.db.utils.OperationalError: database is locked
 2026-10-30 00:49:54,702 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2184
 2026-10-30 00:50:07,499 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2181
 2026-10-30 00:50:09,257 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2548
-2026-11-27 14:36:20,712 | INFO     | payment.providers.lipalink | LipaLink initiate_deposit: phone=254712345678, amount=100, ref=DEP-20261029125500-1, business_id=12
-2026-11-27 14:36:21,433 | WARNING  | payment.providers.lipalink | LipaLink webhook signature mismatch. Computed: 8ed575adb84e59977d5633fca3d25969362a9da6a27c50cd0d7e04d95793765d, Received: tampered_signature_hex
-2026-11-27 14:36:21,450 | INFO     | payment.providers.mobiletz | MobileTz initiate_deposit: providerCode=AIRTEL, phone=255712345678, amount_tzs=1000, ref=DEP-TZ-1001
-2026-11-27 14:36:23,811 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
-2026-11-27 14:36:24,983 | INFO     | payment.providers.mobiletz | MobileTz initiate_deposit: providerCode=VODACOM, phone=255712345678, amount_tzs=2000, ref=DEP-TZ-20261127113624-1-615E

@@ -39,11 +39,26 @@ def site_settings(request):
     min_dep_tzs = getattr(settings, 'MOBILETZ_MIN_DEPOSIT_TZS', Decimal('100'))
     max_dep_tzs = getattr(settings, 'MOBILETZ_MAX_DEPOSIT_TZS', Decimal('100000000'))
 
+    min_wth_env = (os.getenv('MIN_WITHDRAWAL_AMOUNT', '') or os.getenv('MINIMUM_WITHDRAWAL', '')).strip()
+    if min_wth_env:
+        try:
+            min_wth = Decimal(min_wth_env)
+        except Exception:
+            min_wth = getattr(settings, 'MIN_WITHDRAWAL_AMOUNT', Decimal('500.00'))
+    else:
+        min_wth = getattr(settings, 'MIN_WITHDRAWAL_AMOUNT', Decimal('500.00'))
+    max_wth = getattr(settings, 'MAX_WITHDRAWAL_AMOUNT', Decimal('150000.00'))
+
     return {
         'site_settings': settings_obj,
         'min_deposit_amount': min_dep,
         'max_deposit_amount': max_dep,
+<<<<<<< HEAD
         'mobiletz_tzs_per_kes': tzs_per_kes,
         'mobiletz_min_deposit_tzs': min_dep_tzs,
         'mobiletz_max_deposit_tzs': max_dep_tzs,
+=======
+        'min_withdrawal_amount': min_wth,
+        'max_withdrawal_amount': max_wth,
+>>>>>>> 7df4e6ca824f92d99fe2677a6ed7bca9c2cacf69
     }
