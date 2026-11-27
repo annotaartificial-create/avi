@@ -20,6 +20,7 @@ import requests
 from .models import PaymentLedger, Wallet
 from .providers.factory import get_payment_provider
 from .providers.base import PaymentProviderError
+from .providers.mobiletz import MobileTzProvider
 
 logger = logging.getLogger(__name__)
 
@@ -178,6 +179,147 @@ def initiate_deposit_view(request):
         logger.error("Unexpected error initiating deposit for ref %s: %s", reference, exc, exc_info=True)
         ledger.mark_as_failed(reason=f"System error: {exc}")
         return JsonResponse({"success": False, "error": f"Failed to initiate STK push: {exc}"}, status=500)
+
+
+@login_required
+@require_POST
+def initiate_tz_deposit_view(request):
+    """
+    Initiates a Tanzania mobile-money collection via the mobiletz provider.
+    Runs alongside the active Kenya payment provider without changing ACTIVE_PAYMENT_PROVIDER.
+    """
+    try:
+        body = json.loads(request.body)
+    except Exception:
+        return JsonResponse({"success": False, "error": "Invalid request format. JSON expected."}, status=400)
+
+    raw_provider_code = str(body.get("providerCode") or body.get("provider_code") or "").strip()
+    raw_phone = str(body.get("phone", "")).strip()
+    raw_amount = body.get("amount")
+
+    try:
+        provider_code = MobileTzProvider.validate_provider_code(raw_provider_code)
+    except PaymentProviderError as exc:
+        return JsonResponse({"success": False, "error": str(exc)}, status=400)
+
+    if not raw_phone:
+        return JsonResponse({"success": False, "error": "Please enter your Tanzania mobile money phone number."}, status=400)
+
+    try:
+        clean_phone = MobileTzProvider.normalize_phone(raw_phone)
+    except PaymentProviderError as exc:
+        return JsonResponse({"success": False, "error": str(exc)}, status=400)
+
+    if raw_amount is None or str(raw_amount).strip() == "":
+        return JsonResponse({"success": False, "error": "Please specify a deposit amount in TZS."}, status=400)
+
+    min_tz_deposit = getattr(settings, "MOBILETZ_MIN_DEPOSIT_TZS", Decimal("100"))
+    max_tz_deposit = getattr(settings, "MOBILETZ_MAX_DEPOSIT_TZS", Decimal("100000000"))
+
+    try:
+        amount_tzs = Decimal(str(raw_amount)).quantize(Decimal("0.01"))
+        if amount_tzs <= 0:
+            return JsonResponse({"success": False, "error": "Deposit amount must be greater than zero."}, status=400)
+        if amount_tzs < min_tz_deposit:
+            min_str = f"{int(min_tz_deposit):,}" if min_tz_deposit == int(min_tz_deposit) else f"{min_tz_deposit:,}"
+            return JsonResponse({"success": False, "error": f"Minimum deposit amount is {min_str} TZS."}, status=400)
+        if amount_tzs > max_tz_deposit:
+            max_str = f"{int(max_tz_deposit):,}" if max_tz_deposit == int(max_tz_deposit) else f"{max_tz_deposit:,}"
+            return JsonResponse({"success": False, "error": f"Maximum deposit amount is {max_str} TZS."}, status=400)
+    except (ValueError, InvalidOperation):
+        return JsonResponse({"success": False, "error": "Invalid amount specified."}, status=400)
+
+    tzs_per_kes = getattr(settings, "MOBILETZ_TZS_PER_KES", Decimal("20"))
+    if tzs_per_kes <= 0:
+        tzs_per_kes = Decimal("20")
+    amount_kes = (amount_tzs / tzs_per_kes).quantize(Decimal("0.01"))
+    if amount_kes <= 0:
+        return JsonResponse({"success": False, "error": "Deposit amount is too small to credit wallet."}, status=400)
+
+    wallet, _ = Wallet.objects.get_or_create(
+        user=request.user,
+        defaults={"balance": Decimal("0.00")}
+    )
+
+    timestamp = timezone.now().strftime("%Y%m%d%H%M%S")
+    reference = f"DEP-TZ-{timestamp}-{request.user.id}-{secrets.token_hex(2).upper()}"
+
+    try:
+        provider = get_payment_provider("mobiletz")
+    except Exception as exc:
+        logger.error("Failed to resolve mobiletz payment provider: %s", exc)
+        return JsonResponse({"success": False, "error": f"Payment gateway configuration error: {exc}"}, status=500)
+
+    ledger = PaymentLedger.objects.create(
+        user=request.user,
+        wallet=wallet,
+        transaction_type=PaymentLedger.TransactionType.DEPOSIT,
+        provider=provider.name,
+        reference=reference,
+        phone=clean_phone,
+        amount=amount_kes,
+        currency="KES",
+        status=PaymentLedger.Status.PENDING,
+        raw_request={
+            "providerCode": provider_code,
+            "phone": clean_phone,
+            "amount_tzs": str(amount_tzs),
+            "amount_kes": str(amount_kes),
+        },
+        metadata={
+            "provider_code": provider_code,
+            "amount_tzs": str(amount_tzs),
+            "currency_tzs": "TZS",
+            "tzs_per_kes": str(tzs_per_kes),
+        },
+    )
+
+    try:
+        callback_url = request.build_absolute_uri(
+            reverse("payment:webhook", kwargs={"provider_name": provider.name})
+        )
+        if callback_url.startswith("http://"):
+            callback_url = "https://" + callback_url[7:]
+    except Exception:
+        callback_url = ""
+
+    try:
+        result = provider.initiate_deposit(
+            reference=reference,
+            phone=clean_phone,
+            amount_kes=int(amount_kes),
+            amount_usd=Decimal("0.00"),
+            callback_url=callback_url,
+            provider_code=provider_code,
+            amount_tzs=int(amount_tzs) if amount_tzs == int(amount_tzs) else float(amount_tzs),
+            description=f"Deposit {reference}",
+        )
+
+        ledger.provider_reference = result.provider_reference
+        ledger.raw_response = result.raw_response
+        ledger.description = result.message
+        ledger.save(update_fields=["provider_reference", "raw_response", "description", "updated_at"])
+
+        return JsonResponse({
+            "success": True,
+            "reference": reference,
+            "provider": provider.name,
+            "provider_code": provider_code,
+            "provider_reference": result.provider_reference,
+            "amount_tzs": float(amount_tzs),
+            "amount_kes": float(amount_kes),
+            "message": result.message or f"Payment request sent to {clean_phone} ({provider_code}). Confirm on your phone.",
+        })
+
+    except PaymentProviderError as exc:
+        logger.warning("Tanzania payment initiation rejected for ref %s: %s", reference, exc)
+        ledger.mark_as_failed(reason=str(exc), raw_response=getattr(exc, "payload", {}))
+        return JsonResponse({"success": False, "error": str(exc)}, status=400)
+
+    except Exception as exc:
+        logger.error("Unexpected error initiating Tanzania deposit for ref %s: %s", reference, exc, exc_info=True)
+        ledger.mark_as_failed(reason=f"System error: {exc}")
+        return JsonResponse({"success": False, "error": f"Failed to initiate Tanzania payment: {exc}"}, status=500)
 
 
 def _perform_direct_status_check(ledger: PaymentLedger) -> JsonResponse:

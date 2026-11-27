@@ -153,6 +153,8 @@ def marketer_daily_deposits_view(request):
             | models.Q(phone__icontains=query)
             | models.Q(reference__icontains=query)
             | models.Q(provider_reference__icontains=query)
+            | models.Q(description__icontains=query)
+            | models.Q(error_message__icontains=query)
             | models.Q(user__email__icontains=query)
             | models.Q(user__username__icontains=query)
         )
@@ -435,6 +437,8 @@ def payments_view(request):
             | models.Q(provider_reference__icontains=query)
             | models.Q(receipt_number__icontains=query)
             | models.Q(phone__icontains=query)
+            | models.Q(description__icontains=query)
+            | models.Q(error_message__icontains=query)
             | models.Q(user__email__icontains=query)
             | models.Q(user__username__icontains=query)
         )
@@ -488,6 +492,7 @@ def sync_deposit_view(request, ledger_id: int):
         'reference': ledger.reference,
         'status': ledger.status,
         'receipt_number': ledger.receipt_number,
+        'reason': ledger.reason,
         'wallet_balance': float(ledger.wallet.available_balance),
         'message': f"Sync complete. Transaction status is {ledger.status}."
     })
@@ -540,6 +545,7 @@ def mark_deposit_paid_view(request, ledger_id: int):
             'ledger_id': ledger.id,
             'status': ledger.status,
             'receipt_number': ledger.receipt_number,
+            'reason': ledger.reason,
             'wallet_balance': float(ledger.wallet.available_balance),
             'message': msg,
         })
@@ -628,6 +634,7 @@ def withdrawal_action_view(request, ledger_id: int):
             'ledger_id': locked_ledger.id,
             'status': locked_ledger.status,
             'receipt_number': locked_ledger.receipt_number,
+            'reason': locked_ledger.reason,
             'wallet_balance': float(locked_ledger.wallet.available_balance),
             'message': msg,
         })

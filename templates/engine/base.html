@@ -364,7 +364,7 @@
                         <i data-lucide="smartphone" class="w-4 h-4 text-[#008f5c]"></i>
                     </div>
                     <div>
-                        <h3 class="text-sm font-extrabold text-slate-900 leading-tight">M-Pesa Deposit</h3>
+                        <h3 class="text-sm font-extrabold text-slate-900 leading-tight">Mobile Money Deposit</h3>
                     </div>
                 </div>
                 <button type="button" onclick="closeDemoDepositModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center cursor-pointer">
@@ -372,70 +372,193 @@
                 </button>
             </div>
 
-            <!-- STEP 1: Phone & Amount Input Form -->
+            <!-- STEP 1: Country Tabs + Input Forms -->
             <div id="deposit-form-step" class="space-y-3">
-                <!-- Phone Number -->
-                <div>
-                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
-                        M-Pesa Phone Number
-                    </label>
-                    <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-[#28a909] focus-within:bg-white transition-all shadow-2xs">
-                        <span class="text-xs font-mono font-bold text-slate-400 pr-2 border-r border-slate-200">+254</span>
-                        <input 
-                            type="tel" 
-                            id="deposit-phone-input" 
-                            placeholder="7XXXXXXXX" 
-                            class="flex-1 bg-transparent border-0 pl-2 text-sm font-mono font-bold text-slate-900 focus:outline-none p-0"
-                            autocomplete="tel"
-                        >
-                    </div>
+                <!-- Country Tabs: Kenya | Tanzania -->
+                <div role="tablist" aria-label="Deposit Country" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                    <button
+                        type="button"
+                        role="tab"
+                        id="deposit-tab-kenya"
+                        aria-selected="true"
+                        aria-controls="deposit-panel-kenya"
+                        onclick="switchDepositCountry('kenya')"
+                        class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                        <span>🇰🇪</span>
+                        <span>Kenya (KES)</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="deposit-tab-tanzania"
+                        aria-selected="false"
+                        aria-controls="deposit-panel-tanzania"
+                        onclick="switchDepositCountry('tanzania')"
+                        class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                        <span>🇹🇿</span>
+                        <span>Tanzania (TZS)</span>
+                    </button>
                 </div>
 
-                <!-- Deposit Amount -->
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                            Amount (KES)
+                <!-- TAB 1: KENYA (M-PESA) -->
+                <div id="deposit-panel-kenya" role="tabpanel" aria-labelledby="deposit-tab-kenya" class="space-y-3">
+                    <!-- Phone Number -->
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                            M-Pesa Phone Number
                         </label>
-                        <span class="text-[10px] font-mono text-slate-400">Min: {{ min_deposit_amount|floatformat:"-2" }} KES</span>
+                        <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-[#28a909] focus-within:bg-white transition-all shadow-2xs">
+                            <span class="text-xs font-mono font-bold text-slate-400 pr-2 border-r border-slate-200">+254</span>
+                            <input 
+                                type="tel" 
+                                id="deposit-phone-input" 
+                                placeholder="7XXXXXXXX" 
+                                class="flex-1 bg-transparent border-0 pl-2 text-sm font-mono font-bold text-slate-900 focus:outline-none p-0"
+                                autocomplete="tel"
+                            >
+                        </div>
                     </div>
-                    <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-[#28a909] focus-within:bg-white transition-all shadow-2xs">
-                        <span class="text-xs font-mono font-bold text-slate-400 pr-2">KES</span>
-                        <input 
-                            type="number" 
-                            id="deposit-amount-input" 
-                            value="{{ min_deposit_amount|floatformat:'-2' }}" 
-                            min="{{ min_deposit_amount|floatformat:'-2' }}" 
-                            max="{{ max_deposit_amount|floatformat:'-2' }}" 
-                            step="any" 
-                            class="flex-1 bg-transparent border-0 text-left font-mono font-extrabold text-base text-slate-900 focus:outline-none p-0"
-                        >
+
+                    <!-- Deposit Amount -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                                Amount (KES)
+                            </label>
+                            <span class="text-[10px] font-mono text-slate-400">Min: {{ min_deposit_amount|floatformat:"-2" }} KES</span>
+                        </div>
+                        <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-[#28a909] focus-within:bg-white transition-all shadow-2xs">
+                            <span class="text-xs font-mono font-bold text-slate-400 pr-2">KES</span>
+                            <input 
+                                type="number" 
+                                id="deposit-amount-input" 
+                                value="{{ min_deposit_amount|floatformat:'-2' }}" 
+                                min="{{ min_deposit_amount|floatformat:'-2' }}" 
+                                max="{{ max_deposit_amount|floatformat:'-2' }}" 
+                                step="any" 
+                                class="flex-1 bg-transparent border-0 text-left font-mono font-extrabold text-base text-slate-900 focus:outline-none p-0"
+                            >
+                        </div>
                     </div>
+
+                    <!-- Quick Amount Chips -->
+                    <div class="grid grid-cols-3 gap-1.5 font-mono text-xs font-bold">
+                        <button type="button" onclick="setDepositAmount(100)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">100</button>
+                        <button type="button" onclick="setDepositAmount(250)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">250</button>
+                        <button type="button" onclick="setDepositAmount(500)" class="dep-chip py-1.5 rounded-lg {% if min_deposit_amount == 500 %}bg-white text-[#008f5c] border-2 border-[#28a909] font-extrabold{% else %}bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200{% endif %} transition-colors cursor-pointer">500</button>
+                        <button type="button" onclick="setDepositAmount(1000)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">1,000</button>
+                        <button type="button" onclick="setDepositAmount(2500)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">2,500</button>
+                        <button type="button" onclick="setDepositAmount(5000)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">5,000</button>
+                    </div>
+
+                    <!-- Error Message Banner -->
+                    <div id="deposit-error-banner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="button" 
+                        id="deposit-submit-btn" 
+                        onclick="handleDepositSubmit()" 
+                        class="w-full py-3 rounded-xl bg-[#28a909] hover:bg-[#229907] text-white font-extrabold text-sm transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                    >
+                        <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
+                        <span id="deposit-submit-btn-text">Deposit via M-Pesa</span>
+                    </button>
                 </div>
 
-                <!-- Quick Amount Chips -->
-                <div class="grid grid-cols-3 gap-1.5 font-mono text-xs font-bold">
-                    <button type="button" onclick="setDepositAmount(100)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">100</button>
-                    <button type="button" onclick="setDepositAmount(250)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">250</button>
-                    <button type="button" onclick="setDepositAmount(500)" class="dep-chip py-1.5 rounded-lg {% if min_deposit_amount == 500 %}bg-white text-[#008f5c] border-2 border-[#28a909] font-extrabold{% else %}bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200{% endif %} transition-colors cursor-pointer">500</button>
-                    <button type="button" onclick="setDepositAmount(1000)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">1,000</button>
-                    <button type="button" onclick="setDepositAmount(2500)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">2,500</button>
-                    <button type="button" onclick="setDepositAmount(5000)" class="dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">5,000</button>
+                <!-- TAB 2: TANZANIA (MOBILETZ) -->
+                <div id="deposit-panel-tanzania" role="tabpanel" aria-labelledby="deposit-tab-tanzania" class="hidden space-y-3">
+                    <!-- Network Selection (Explicitly required by Tanzania Mobile Money API) -->
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Select Mobile Network
+                        </label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="selectTzNetwork('VODACOM')" data-tz-network="VODACOM" class="tz-net-btn py-2 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer">
+                                <span class="block text-xs font-extrabold leading-tight">Vodacom</span>
+                                <span class="block text-[10px] text-slate-400 font-medium">M-Pesa TZ</span>
+                            </button>
+                            <button type="button" onclick="selectTzNetwork('YAS')" data-tz-network="YAS" class="tz-net-btn py-2 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer">
+                                <span class="block text-xs font-extrabold leading-tight">YAS</span>
+                                <span class="block text-[10px] text-slate-400 font-medium">YAS Tanzania</span>
+                            </button>
+                            <button type="button" onclick="selectTzNetwork('AIRTEL')" data-tz-network="AIRTEL" class="tz-net-btn py-2 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer">
+                                <span class="block text-xs font-extrabold leading-tight">Airtel</span>
+                                <span class="block text-[10px] text-slate-400 font-medium">Airtel Money</span>
+                            </button>
+                            <button type="button" onclick="selectTzNetwork('HALOTEL')" data-tz-network="HALOTEL" class="tz-net-btn py-2 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer">
+                                <span class="block text-xs font-extrabold leading-tight">Halotel</span>
+                                <span class="block text-[10px] text-slate-400 font-medium">HaloPesa</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tanzania Phone Number -->
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                            Tanzania Phone Number
+                        </label>
+                        <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-[#28a909] focus-within:bg-white transition-all shadow-2xs">
+                            <span class="text-xs font-mono font-bold text-slate-400 pr-2 border-r border-slate-200">+255</span>
+                            <input 
+                                type="tel" 
+                                id="deposit-tz-phone-input" 
+                                placeholder="7XXXXXXXX or 6XXXXXXXX" 
+                                class="flex-1 bg-transparent border-0 pl-2 text-sm font-mono font-bold text-slate-900 focus:outline-none p-0"
+                                autocomplete="tel"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Tanzania Deposit Amount (TZS) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                                Amount (TZS)
+                            </label>
+                            <span id="deposit-tz-kes-preview" class="text-[10px] font-mono font-bold text-[#008f5c]">≈ 100.00 KES</span>
+                        </div>
+                        <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-[#28a909] focus-within:bg-white transition-all shadow-2xs">
+                            <span class="text-xs font-mono font-bold text-slate-400 pr-2">TZS</span>
+                            <input 
+                                type="number" 
+                                id="deposit-tz-amount-input" 
+                                value="2000" 
+                                min="{{ mobiletz_min_deposit_tzs|default:100|floatformat:'-2' }}" 
+                                max="{{ mobiletz_max_deposit_tzs|default:100000000|floatformat:'-2' }}" 
+                                step="any" 
+                                oninput="updateTzKesPreview()"
+                                class="flex-1 bg-transparent border-0 text-left font-mono font-extrabold text-base text-slate-900 focus:outline-none p-0"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Quick TZS Amount Chips -->
+                    <div class="grid grid-cols-3 gap-1.5 font-mono text-xs font-bold">
+                        <button type="button" onclick="setTzDepositAmount(1000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">1,000</button>
+                        <button type="button" onclick="setTzDepositAmount(2000)" class="tz-dep-chip py-1.5 rounded-lg bg-white text-[#008f5c] border-2 border-[#28a909] font-extrabold transition-colors cursor-pointer">2,000</button>
+                        <button type="button" onclick="setTzDepositAmount(5000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">5,000</button>
+                        <button type="button" onclick="setTzDepositAmount(10000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">10,000</button>
+                        <button type="button" onclick="setTzDepositAmount(25000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">25,000</button>
+                        <button type="button" onclick="setTzDepositAmount(50000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">50,000</button>
+                    </div>
+
+                    <!-- Error Message Banner -->
+                    <div id="deposit-tz-error-banner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="button" 
+                        id="deposit-tz-submit-btn" 
+                        onclick="handleTzDepositSubmit()" 
+                        class="w-full py-3 rounded-xl bg-[#28a909] hover:bg-[#229907] text-white font-extrabold text-sm transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                    >
+                        <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
+                        <span id="deposit-tz-submit-btn-text">Deposit via Mobile Money</span>
+                    </button>
                 </div>
-
-                <!-- Error Message Banner -->
-                <div id="deposit-error-banner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
-
-                <!-- Submit Button -->
-                <button 
-                    type="button" 
-                    id="deposit-submit-btn" 
-                    onclick="handleDepositSubmit()" 
-                    class="w-full py-3 rounded-xl bg-[#28a909] hover:bg-[#229907] text-white font-extrabold text-sm transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
-                >
-                    <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
-                    <span id="deposit-submit-btn-text">Deposit via M-Pesa</span>
-                </button>
             </div>
 
             <!-- STEP 2: Waiting for PIN State -->
@@ -785,21 +908,83 @@
         }
 
         // =========================================================================
-        // M-PESA DEPOSIT LOGIC
+        // MOBILE MONEY DEPOSIT LOGIC (KENYA + TANZANIA)
         // =========================================================================
         let currentDepositReference = null;
+        let currentDepositCountry = 'kenya';
+        let selectedTzProviderCode = '';
         let depositPollInterval = null;
         let depositCountdownTimer = null;
         const DEPOSIT_COUNTDOWN_TOTAL = 45;
         let depositRemainingSeconds = DEPOSIT_COUNTDOWN_TOTAL;
+        const TZ_TZS_PER_KES = parseFloat('{{ mobiletz_tzs_per_kes|default:20 }}') || 20;
 
         function openDemoDepositModal() {
             const modal = document.getElementById('deposit-modal');
             if (modal) {
                 modal.classList.remove('hidden');
+                switchDepositCountry('kenya');
                 resetDepositModal();
+                updateTzKesPreview();
                 if (window.lucide) lucide.createIcons();
             }
+        }
+
+        function switchDepositCountry(country) {
+            currentDepositCountry = country === 'tanzania' ? 'tanzania' : 'kenya';
+            const keTab = document.getElementById('deposit-tab-kenya');
+            const tzTab = document.getElementById('deposit-tab-tanzania');
+            const kePanel = document.getElementById('deposit-panel-kenya');
+            const tzPanel = document.getElementById('deposit-panel-tanzania');
+
+            const activeCls = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
+            const inactiveCls = 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+
+            if (currentDepositCountry === 'tanzania') {
+                if (keTab) { keTab.className = inactiveCls; keTab.setAttribute('aria-selected', 'false'); }
+                if (tzTab) { tzTab.className = activeCls; tzTab.setAttribute('aria-selected', 'true'); }
+                if (kePanel) kePanel.classList.add('hidden');
+                if (tzPanel) tzPanel.classList.remove('hidden');
+            } else {
+                if (keTab) { keTab.className = activeCls; keTab.setAttribute('aria-selected', 'true'); }
+                if (tzTab) { tzTab.className = inactiveCls; tzTab.setAttribute('aria-selected', 'false'); }
+                if (kePanel) kePanel.classList.remove('hidden');
+                if (tzPanel) tzPanel.classList.add('hidden');
+            }
+        }
+
+        function selectTzNetwork(code) {
+            selectedTzProviderCode = code;
+            document.querySelectorAll('.tz-net-btn').forEach(btn => {
+                if (btn.getAttribute('data-tz-network') === code) {
+                    btn.className = 'tz-net-btn py-2 px-2.5 rounded-xl bg-emerald-50/70 text-[#008f5c] border-2 border-[#28a909] text-left transition-all cursor-pointer shadow-2xs';
+                } else {
+                    btn.className = 'tz-net-btn py-2 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer';
+                }
+            });
+        }
+
+        function setTzDepositAmount(amount) {
+            const input = document.getElementById('deposit-tz-amount-input');
+            if (input) input.value = amount;
+            updateTzKesPreview();
+
+            document.querySelectorAll('.tz-dep-chip').forEach(btn => {
+                if (btn.innerText.replace(/,/g, '') === String(amount)) {
+                    btn.className = 'tz-dep-chip py-1.5 rounded-lg bg-white text-[#008f5c] border-2 border-[#28a909] font-extrabold transition-colors cursor-pointer';
+                } else {
+                    btn.className = 'tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer';
+                }
+            });
+        }
+
+        function updateTzKesPreview() {
+            const input = document.getElementById('deposit-tz-amount-input');
+            const preview = document.getElementById('deposit-tz-kes-preview');
+            if (!input || !preview) return;
+            const amountTzs = parseFloat(input.value) || 0;
+            const kes = amountTzs > 0 ? (amountTzs / TZ_TZS_PER_KES) : 0;
+            preview.innerText = `≈ ${kes.toFixed(2)} KES`;
         }
 
         function closeDemoDepositModal() {
@@ -836,10 +1021,20 @@
                 errBanner.classList.add('hidden');
                 errBanner.innerText = '';
             }
+            const tzErrBanner = document.getElementById('deposit-tz-error-banner');
+            if (tzErrBanner) {
+                tzErrBanner.classList.add('hidden');
+                tzErrBanner.innerText = '';
+            }
             const submitBtn = document.getElementById('deposit-submit-btn');
             if (submitBtn) {
                 submitBtn.disabled = false;
                 document.getElementById('deposit-submit-btn-text').innerText = 'Deposit via M-Pesa';
+            }
+            const tzSubmitBtn = document.getElementById('deposit-tz-submit-btn');
+            if (tzSubmitBtn) {
+                tzSubmitBtn.disabled = false;
+                document.getElementById('deposit-tz-submit-btn-text').innerText = 'Deposit via Mobile Money';
             }
             if (window.lucide) lucide.createIcons();
         }
@@ -920,6 +1115,81 @@
                 errBanner.classList.remove('hidden');
                 submitBtn.disabled = false;
                 submitText.innerText = 'Deposit via M-Pesa';
+            }
+        }
+
+        async function handleTzDepositSubmit() {
+            const phoneInput = document.getElementById('deposit-tz-phone-input');
+            const amountInput = document.getElementById('deposit-tz-amount-input');
+            const errBanner = document.getElementById('deposit-tz-error-banner');
+            const submitBtn = document.getElementById('deposit-tz-submit-btn');
+            const submitText = document.getElementById('deposit-tz-submit-btn-text');
+
+            errBanner.classList.add('hidden');
+            const phone = phoneInput ? phoneInput.value.trim() : '';
+            const amount = amountInput ? parseFloat(amountInput.value) : 0;
+            const minTzDeposit = parseFloat('{{ mobiletz_min_deposit_tzs|default:100|floatformat:"-2" }}') || 100;
+            const maxTzDeposit = parseFloat('{{ mobiletz_max_deposit_tzs|default:100000000|floatformat:"-2" }}') || 100000000;
+
+            if (!selectedTzProviderCode) {
+                errBanner.innerText = 'Please select your Tanzania mobile network (Vodacom, YAS, Airtel, or Halotel).';
+                errBanner.classList.remove('hidden');
+                return;
+            }
+            if (!phone) {
+                errBanner.innerText = 'Please enter your Tanzania mobile money phone number.';
+                errBanner.classList.remove('hidden');
+                return;
+            }
+            if (!amount || amount < minTzDeposit) {
+                errBanner.innerText = `Minimum deposit amount is ${minTzDeposit.toLocaleString()} TZS.`;
+                errBanner.classList.remove('hidden');
+                return;
+            }
+            if (amount > maxTzDeposit) {
+                errBanner.innerText = `Maximum deposit amount is ${maxTzDeposit.toLocaleString()} TZS.`;
+                errBanner.classList.remove('hidden');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitText.innerText = 'Sending Payment Request...';
+
+            try {
+                const res = await fetch('/payment/deposit/tz/initiate/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        providerCode: selectedTzProviderCode,
+                        phone: phone,
+                        amount: amount
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    currentDepositReference = data.reference;
+
+                    document.getElementById('deposit-form-step').classList.add('hidden');
+                    document.getElementById('deposit-waiting-step').classList.remove('hidden');
+                    document.getElementById('deposit-target-phone').innerText = `${phone} (${selectedTzProviderCode})`;
+                    document.getElementById('deposit-target-amount').innerText = `${amount.toLocaleString()} TZS (≈ ${Number(data.amount_kes || 0).toFixed(2)} KES)`;
+
+                    startDepositCountdownAndPolling(data.reference, data.amount_kes);
+                } else {
+                    errBanner.innerText = data.error || 'Failed to initiate Tanzania mobile money deposit.';
+                    errBanner.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitText.innerText = 'Deposit via Mobile Money';
+                }
+            } catch (err) {
+                errBanner.innerText = 'Network error initiating Tanzania deposit. Please try again.';
+                errBanner.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitText.innerText = 'Deposit via Mobile Money';
             }
         }
 

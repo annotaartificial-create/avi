@@ -11,6 +11,7 @@ from .daraja import DarajaProvider
 from .factory import get_payment_provider, register_payment_provider
 from .kopokopo import KopoKopoProvider
 from .lipalink import LipaLinkProvider
+from .mobiletz import MobileTzProvider
 from .payhero import PayHeroProvider
 
 __all__ = [
@@ -19,6 +20,7 @@ __all__ = [
     "DepositInitiateResult",
     "KopoKopoProvider",
     "LipaLinkProvider",
+    "MobileTzProvider",
     "PayHeroProvider",
     "PaymentProviderError",
     "TransactionStatusResult",

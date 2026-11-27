@@ -10,6 +10,7 @@ from payment.models import PaymentLedger, Wallet
 from payment.providers import get_payment_provider, PaymentProviderError
 from payment.providers.base import TransactionStatusResult
 from payment.providers.lipalink import LipaLinkProvider
+from payment.providers.mobiletz import MobileTzProvider
 
 
 class LipaLinkProviderTests(TestCase):
@@ -299,4 +300,207 @@ class DepositStatusPollingTests(TestCase):
             self.assertEqual(ledger.status, PaymentLedger.Status.PENDING)
             self.wallet.refresh_from_db()
             self.assertEqual(self.wallet.balance, Decimal("50.00"))
+
+
+class MobileTzProviderTests(TestCase):
+    def setUp(self):
+        self.api_key = "test_tz_pub_key"
+        self.api_secret = "test_tz_sec_key"
+
+    @override_settings(MOBILETZ_API_KEY="test_tz_pub_key", MOBILETZ_API_SECRET="test_tz_sec_key")
+    def test_factory_resolves_mobiletz(self):
+        provider = get_payment_provider("mobiletz")
+        self.assertIsInstance(provider, MobileTzProvider)
+        self.assertEqual(provider.name, "mobiletz")
+
+    @override_settings(MOBILETZ_API_KEY="test_tz_pub_key", MOBILETZ_API_SECRET="test_tz_sec_key")
+    @patch("payment.providers.mobiletz.requests.post")
+    def test_initiate_deposit_success(self, mock_post):
+        mock_resp = MagicMock()
+        mock_resp.status_code = 202
+        mock_resp.json.return_value = {
+            "success": True,
+            "message": "Payment request submitted. Await final confirmation.",
+            "data": {
+                "transaction_id": 123,
+                "reference": "GDTZ-EXAMPLE-REFERENCE",
+                "client_reference": "DEP-TZ-1001",
+                "amount": 1000,
+                "currency": "TZS",
+                "phone": "255712345678",
+                "provider": "AIRTEL",
+                "status": "PENDING",
+            },
+        }
+        mock_post.return_value = mock_resp
+
+        provider = MobileTzProvider()
+        result = provider.initiate_deposit(
+            reference="DEP-TZ-1001",
+            phone="0712345678",
+            amount_kes=50,
+            amount_usd=Decimal("0.00"),
+            provider_code="airtel",
+            amount_tzs=1000,
+        )
+
+        self.assertTrue(result.success)
+        self.assertEqual(result.provider_reference, "GDTZ-EXAMPLE-REFERENCE")
+        self.assertEqual(result.resource_location, "123")
+
+        mock_post.assert_called_once()
+        args, kwargs = mock_post.call_args
+        self.assertEqual(args[0], "https://global.optimapaybridge.co.ke/api/v2/godigital/tz/collect")
+        self.assertEqual(kwargs["headers"]["X-API-KEY"], self.api_key)
+        self.assertEqual(kwargs["headers"]["X-API-SECRET"], self.api_secret)
+        self.assertEqual(kwargs["json"]["providerCode"], "AIRTEL")
+        self.assertEqual(kwargs["json"]["phone"], "255712345678")
+        self.assertEqual(kwargs["json"]["amount"], 1000)
+
+    @override_settings(MOBILETZ_API_KEY="test_tz_pub_key", MOBILETZ_API_SECRET="test_tz_sec_key")
+    def test_initiate_deposit_requires_valid_provider_code_and_phone(self):
+        provider = MobileTzProvider()
+        with self.assertRaises(PaymentProviderError):
+            provider.initiate_deposit(
+                reference="DEP-TZ-1002",
+                phone="255712345678",
+                amount_kes=50,
+                amount_usd=Decimal("0.00"),
+                provider_code="SAFARICOM",
+                amount_tzs=1000,
+            )
+
+        with self.assertRaises(PaymentProviderError):
+            provider.initiate_deposit(
+                reference="DEP-TZ-1003",
+                phone="254712345678",
+                amount_kes=50,
+                amount_usd=Decimal("0.00"),
+                provider_code="VODACOM",
+                amount_tzs=1000,
+            )
+
+    @override_settings(MOBILETZ_API_KEY="test_tz_pub_key", MOBILETZ_API_SECRET="test_tz_sec_key")
+    @patch("payment.providers.mobiletz.requests.get")
+    def test_query_deposit_paid_and_rejected(self, mock_get):
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "success": True,
+            "data": {
+                "transaction_id": 123,
+                "reference": "GDTZ-EXAMPLE-REFERENCE",
+                "status": "COMPLETED",
+                "receipt_number": "TZRCPT999",
+            },
+        }
+        mock_get.return_value = mock_resp
+
+        provider = MobileTzProvider()
+        res_paid = provider.query_deposit(provider_reference="GDTZ-EXAMPLE-REFERENCE")
+        self.assertEqual(res_paid.status, "paid")
+        self.assertEqual(res_paid.receipt_number, "TZRCPT999")
+
+        mock_resp.json.return_value = {
+            "success": True,
+            "data": {
+                "transaction_id": 123,
+                "reference": "GDTZ-EXAMPLE-REFERENCE",
+                "status": "FAILED",
+                "reason": "Insufficient balance",
+            },
+        }
+        res_failed = provider.query_deposit(provider_reference="GDTZ-EXAMPLE-REFERENCE")
+        self.assertEqual(res_failed.status, "rejected")
+        self.assertEqual(res_failed.reason, "Insufficient balance")
+
+    @override_settings(MOBILETZ_API_KEY="test_tz_pub_key", MOBILETZ_API_SECRET="test_tz_sec_key")
+    def test_parse_webhook(self):
+        provider = MobileTzProvider()
+        parsed = provider.parse_webhook(
+            raw_body=json.dumps({
+                "data": {
+                    "transaction_id": 123,
+                    "reference": "GDTZ-EXAMPLE-REFERENCE",
+                    "client_reference": "DEP-TZ-1001",
+                    "status": "COMPLETED",
+                    "receipt_number": "TZRCPT123",
+                }
+            }).encode("utf-8")
+        )
+        self.assertEqual(parsed.status, "paid")
+        self.assertEqual(parsed.reference, "DEP-TZ-1001")
+        self.assertEqual(parsed.provider_reference, "GDTZ-EXAMPLE-REFERENCE")
+        self.assertEqual(parsed.receipt_number, "TZRCPT123")
+
+
+class TanzaniaDepositViewTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            email="tzplayer@example.com",
+            password="testpassword123",
+            username="tzplayer",
+        )
+        self.wallet, _ = Wallet.objects.get_or_create(user=self.user)
+        self.client.force_login(self.user)
+
+    @override_settings(
+        ACTIVE_PAYMENT_PROVIDER="payhero",
+        MOBILETZ_API_KEY="test_tz_pub_key",
+        MOBILETZ_API_SECRET="test_tz_sec_key",
+        MOBILETZ_TZS_PER_KES=Decimal("20"),
+    )
+    @patch("payment.providers.mobiletz.requests.post")
+    def test_initiate_tz_deposit_view_uses_mobiletz_alongside_active_provider(self, mock_post):
+        mock_resp = MagicMock()
+        mock_resp.status_code = 202
+        mock_resp.json.return_value = {
+            "success": True,
+            "message": "Payment request submitted. Await final confirmation.",
+            "data": {
+                "transaction_id": 456,
+                "reference": "GDTZ-LIVE-456",
+                "status": "PENDING",
+            },
+        }
+        mock_post.return_value = mock_resp
+
+        response = self.client.post(
+            "/payment/deposit/tz/initiate/",
+            data=json.dumps({
+                "providerCode": "VODACOM",
+                "phone": "0712345678",
+                "amount": 2000,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["success"])
+        self.assertEqual(data["provider"], "mobiletz")
+        self.assertEqual(data["provider_code"], "VODACOM")
+        self.assertEqual(data["amount_tzs"], 2000.0)
+        self.assertEqual(data["amount_kes"], 100.0)
+
+        ledger = PaymentLedger.objects.get(reference=data["reference"])
+        self.assertEqual(ledger.provider, "mobiletz")
+        self.assertEqual(ledger.provider_reference, "GDTZ-LIVE-456")
+        self.assertEqual(ledger.phone, "255712345678")
+        self.assertEqual(ledger.amount, Decimal("100.00"))
+        self.assertEqual(ledger.metadata.get("provider_code"), "VODACOM")
+        self.assertEqual(ledger.metadata.get("amount_tzs"), "2000.00")
+
+    def test_initiate_tz_deposit_view_rejects_missing_network(self):
+        response = self.client.post(
+            "/payment/deposit/tz/initiate/",
+            data=json.dumps({
+                "phone": "255712345678",
+                "amount": 2000,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()["success"])
 

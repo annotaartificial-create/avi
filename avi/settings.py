@@ -290,4 +290,14 @@ DARAJA_PASSKEY = os.getenv("MPESA_PASSKEY", os.getenv("DARAJA_PASSKEY", ""))
 DARAJA_TRANSACTION_TYPE = os.getenv("MPESA_TRANSACTION_TYPE", os.getenv("DARAJA_TRANSACTION_TYPE", "CustomerBuyGoodsOnline"))
 DARAJA_CALLBACK_URL = os.getenv("MPESA_CALLBACK_URL", os.getenv("DARAJA_CALLBACK_URL", ""))
 
+# Tanzania Mobile Money (OptimaPayBridge / mobiletz) Provider Settings
+MOBILETZ_API_KEY = os.getenv("MOBILETZ_API_KEY", "")
+MOBILETZ_API_SECRET = os.getenv("MOBILETZ_API_SECRET", "")
+MOBILETZ_BASE_URL = os.getenv("MOBILETZ_BASE_URL", "https://global.optimapaybridge.co.ke")
+MOBILETZ_CALLBACK_URL = os.getenv("MOBILETZ_CALLBACK_URL", "")
+MOBILETZ_TZS_PER_KES = Decimal(str(os.getenv("MOBILETZ_TZS_PER_KES", "20")).strip())
+MOBILETZ_MIN_DEPOSIT_TZS = Decimal(str(os.getenv("MOBILETZ_MIN_DEPOSIT_TZS", "100")).strip())
+MOBILETZ_MAX_DEPOSIT_TZS = Decimal(str(os.getenv("MOBILETZ_MAX_DEPOSIT_TZS", "100000000")).strip())
+
+
 

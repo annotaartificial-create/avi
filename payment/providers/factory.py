@@ -8,6 +8,7 @@ from .base import BasePaymentProvider, PaymentProviderError
 from .daraja import DarajaProvider
 from .kopokopo import KopoKopoProvider
 from .lipalink import LipaLinkProvider
+from .mobiletz import MobileTzProvider
 from .payhero import PayHeroProvider
 
 PROVIDER_REGISTRY: dict[str, Type[BasePaymentProvider]] = {
@@ -16,6 +17,7 @@ PROVIDER_REGISTRY: dict[str, Type[BasePaymentProvider]] = {
     "mpesa": DarajaProvider,
     "payhero": PayHeroProvider,
     "lipalink": LipaLinkProvider,
+    "mobiletz": MobileTzProvider,
 }
 
 

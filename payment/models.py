@@ -264,6 +264,41 @@ class PaymentLedger(models.Model):
     def is_failed(self) -> bool:
         return self.status in [self.Status.FAILED, self.Status.CANCELLED]
 
+    @property
+    def reason(self) -> str:
+        """
+        Returns details of why a transaction succeeded, failed, or is pending.
+        Inspects error_message, description, and falls back to raw_response payloads.
+        """
+        if self.is_failed:
+            if self.error_message:
+                return self.error_message
+            if self.description:
+                return self.description
+            if isinstance(self.raw_response, dict):
+                return (
+                    self.raw_response.get('ResultDesc')
+                    or self.raw_response.get('result_desc')
+                    or self.raw_response.get('errorMessage')
+                    or self.raw_response.get('message')
+                    or ""
+                )
+            return ""
+
+        # Completed or pending
+        if self.description:
+            return self.description
+        if self.error_message:
+            return self.error_message
+        if isinstance(self.raw_response, dict):
+            return (
+                self.raw_response.get('ResultDesc')
+                or self.raw_response.get('result_desc')
+                or self.raw_response.get('message')
+                or ""
+            )
+        return ""
+
     def mark_as_paid(
         self,
         receipt_number: str = "",
@@ -284,7 +319,7 @@ class PaymentLedger(models.Model):
                 locked.receipt_number = str(receipt_number).strip()
             if raw_response:
                 locked.raw_response = raw_response
-            if reason and not locked.description:
+            if reason:
                 locked.description = reason
             locked.completed_at = timezone.now()
             locked.save(update_fields=[

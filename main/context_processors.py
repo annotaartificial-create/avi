@@ -35,9 +35,15 @@ def site_settings(request):
     else:
         min_dep = getattr(settings, 'MIN_DEPOSIT_AMOUNT', Decimal('10.00'))
     max_dep = getattr(settings, 'MAX_DEPOSIT_AMOUNT', Decimal('150000.00'))
+    tzs_per_kes = getattr(settings, 'MOBILETZ_TZS_PER_KES', Decimal('20'))
+    min_dep_tzs = getattr(settings, 'MOBILETZ_MIN_DEPOSIT_TZS', Decimal('100'))
+    max_dep_tzs = getattr(settings, 'MOBILETZ_MAX_DEPOSIT_TZS', Decimal('100000000'))
 
     return {
         'site_settings': settings_obj,
         'min_deposit_amount': min_dep,
         'max_deposit_amount': max_dep,
+        'mobiletz_tzs_per_kes': tzs_per_kes,
+        'mobiletz_min_deposit_tzs': min_dep_tzs,
+        'mobiletz_max_deposit_tzs': max_dep_tzs,
     }

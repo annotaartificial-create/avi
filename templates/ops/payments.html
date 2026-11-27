@@ -88,6 +88,7 @@
                         <th class="p-3.5">Provider</th>
                         <th class="p-3.5">Receipt / Ext Ref</th>
                         <th class="p-3.5">Status</th>
+                        <th class="p-3.5">Reason / Details</th>
                         <th class="p-3.5">Date</th>
                         <th class="p-3.5 pr-6 text-right">Ops Actions</th>
                     </tr>
@@ -135,6 +136,9 @@
                             <td class="p-3.5 font-mono text-slate-600">
                                 {% if item.receipt_number %}
                                     <span class="font-bold text-slate-800">{{ item.receipt_number }}</span>
+                                    {% if item.provider_reference and item.provider_reference != item.receipt_number %}
+                                        <div class="text-[10px] text-slate-400 font-mono">{{ item.provider_reference }}</div>
+                                    {% endif %}
                                 {% elif item.provider_reference %}
                                     <span class="text-slate-500 text-[11px]">{{ item.provider_reference }}</span>
                                 {% else %}
@@ -155,6 +159,16 @@
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
                                         {{ item.status }}
                                     </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="p-3.5 max-w-[220px]" id="reason-cell-{{ item.id }}">
+                                {% if item.reason %}
+                                    <div class="text-[11px] leading-snug {% if item.is_failed %}text-rose-600 font-medium{% elif item.is_completed %}text-slate-700{% else %}text-slate-500{% endif %}" title="{{ item.reason }}">
+                                        <span class="line-clamp-2">{{ item.reason }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-slate-300 font-mono text-[11px]">-</span>
                                 {% endif %}
                             </td>
 
@@ -217,7 +231,7 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="8" class="p-8 text-center text-slate-400">
+                            <td colspan="9" class="p-8 text-center text-slate-400">
                                 No transactions matched your filter criteria.
                             </td>
                         </tr>
@@ -411,7 +425,7 @@
             if (data.success) {
                 showToast(data.message, 'success');
                 closeApproveModal();
-                updateRowStatus(id, 'COMPLETED', data.receipt_number);
+                updateRowStatus(id, 'COMPLETED', data.receipt_number, data.reason || reason);
             } else {
                 showToast(data.error || 'Failed to approve withdrawal', 'error');
                 btn.disabled = false;
@@ -455,7 +469,7 @@
             if (data.success) {
                 showToast(data.message, 'success');
                 closeRejectModal();
-                updateRowStatus(id, 'CANCELLED');
+                updateRowStatus(id, 'CANCELLED', '', data.reason || reason);
             } else {
                 showToast(data.error || 'Failed to reject withdrawal', 'error');
                 btn.disabled = false;
@@ -488,7 +502,9 @@
             if (data.success) {
                 showToast(data.message, data.status === 'COMPLETED' ? 'success' : 'info');
                 if (data.status === 'COMPLETED') {
-                    updateRowStatus(id, 'COMPLETED', data.receipt_number);
+                    updateRowStatus(id, 'COMPLETED', data.receipt_number, data.reason);
+                } else if (data.status === 'FAILED' || data.status === 'CANCELLED') {
+                    updateRowStatus(id, data.status, data.receipt_number, data.reason);
                 } else {
                     btn.disabled = false;
                     btn.innerHTML = origHtml;
@@ -541,7 +557,7 @@
             if (data.success) {
                 showToast(data.message, 'success');
                 closeManualDepositModal();
-                updateRowStatus(id, 'COMPLETED', data.receipt_number);
+                updateRowStatus(id, 'COMPLETED', data.receipt_number, data.reason || reason);
             } else {
                 showToast(data.error || 'Failed to complete deposit', 'error');
                 btn.disabled = false;
@@ -554,15 +570,21 @@
         }
     }
 
-    function updateRowStatus(id, status, receipt = '') {
+    function updateRowStatus(id, status, receipt = '', reason = '') {
         const statusCell = document.getElementById(`status-cell-${id}`);
         const actionCell = document.getElementById(`action-cell-${id}`);
+        const reasonCell = document.getElementById(`reason-cell-${id}`);
         if (statusCell) {
             if (status === 'COMPLETED') {
                 statusCell.innerHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">COMPLETED</span>`;
-            } else if (status === 'CANCELLED') {
-                statusCell.innerHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">CANCELLED</span>`;
+            } else if (status === 'CANCELLED' || status === 'FAILED') {
+                statusCell.innerHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${status}</span>`;
             }
+        }
+        if (reasonCell && reason) {
+            const isFailed = (status === 'CANCELLED' || status === 'FAILED');
+            const colorClass = isFailed ? 'text-rose-600 font-medium' : 'text-slate-700';
+            reasonCell.innerHTML = `<div class="text-[11px] leading-snug ${colorClass}" title="${reason}"><span class="line-clamp-2">${reason}</span></div>`;
         }
         if (actionCell) {
             actionCell.innerHTML = `<span class="text-slate-300 font-mono text-[11px]">Processed</span>`;
