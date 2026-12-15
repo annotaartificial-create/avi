@@ -8,7 +8,8 @@ from .base import (
     WebhookParseResult,
 )
 from .daraja import DarajaProvider
-from .factory import get_payment_provider, register_payment_provider
+from .factory import get_payment_provider, get_tz_payment_provider, register_payment_provider
+from .infinexpay import InfinexPayProvider
 from .kopokopo import KopoKopoProvider
 from .lipalink import LipaLinkProvider
 from .mobiletz import MobileTzProvider
@@ -18,6 +19,7 @@ __all__ = [
     "BasePaymentProvider",
     "DarajaProvider",
     "DepositInitiateResult",
+    "InfinexPayProvider",
     "KopoKopoProvider",
     "LipaLinkProvider",
     "MobileTzProvider",
@@ -26,5 +28,6 @@ __all__ = [
     "TransactionStatusResult",
     "WebhookParseResult",
     "get_payment_provider",
+    "get_tz_payment_provider",
     "register_payment_provider",
 ]

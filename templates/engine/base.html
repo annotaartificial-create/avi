@@ -374,8 +374,8 @@
 
             <!-- STEP 1: Country Tabs + Input Forms -->
             <div id="deposit-form-step" class="space-y-3">
-                <!-- Country Tabs: Kenya | Tanzania -->
-                <div role="tablist" aria-label="Deposit Country" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                <!-- Country Tabs: Kenya | Global -->
+                <div role="tablist" aria-label="Deposit Region" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
                     <button
                         type="button"
                         role="tab"
@@ -391,14 +391,14 @@
                     <button
                         type="button"
                         role="tab"
-                        id="deposit-tab-tanzania"
+                        id="deposit-tab-global"
                         aria-selected="false"
-                        aria-controls="deposit-panel-tanzania"
-                        onclick="switchDepositCountry('tanzania')"
+                        aria-controls="deposit-panel-global"
+                        onclick="switchDepositCountry('global')"
                         class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                        <span>🇹🇿</span>
-                        <span>Tanzania (TZS)</span>
+                        <span>🌍</span>
+                        <span>Global</span>
                     </button>
                 </div>
 
@@ -468,10 +468,25 @@
                     </button>
                 </div>
 
-                <!-- TAB 2: TANZANIA (MOBILETZ) -->
-                <div id="deposit-panel-tanzania" role="tabpanel" aria-labelledby="deposit-tab-tanzania" class="hidden space-y-3">
-                    <!-- Network Selection (Explicitly required by Tanzania Mobile Money API) -->
+                <!-- TAB 2: GLOBAL (TANZANIA / UGANDA) -->
+                <div id="deposit-panel-global" role="tabpanel" aria-labelledby="deposit-tab-global" class="hidden space-y-3">
+                    <!-- Country Selector Dropdown -->
                     <div>
+                        <label for="deposit-global-country" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                            Select Country
+                        </label>
+                        <select
+                            id="deposit-global-country"
+                            onchange="onGlobalCountryChange()"
+                            class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-[#28a909] focus:bg-white transition-all shadow-2xs cursor-pointer"
+                        >
+                            <option value="TZ">🇹🇿 Tanzania (TZS)</option>
+                            <option value="UG">🇺🇬 Uganda (UGX)</option>
+                        </select>
+                    </div>
+
+                    <!-- Network Selection (shown for Tanzania when using mobiletz) -->
+                    <div id="deposit-global-network-wrap">
                         <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
                             Select Mobile Network
                         </label>
@@ -495,16 +510,16 @@
                         </div>
                     </div>
 
-                    <!-- Tanzania Phone Number -->
+                    <!-- Global Phone Number -->
                     <div>
-                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                        <label id="deposit-global-phone-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
                             Tanzania Phone Number
                         </label>
                         <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-[#28a909] focus-within:bg-white transition-all shadow-2xs">
-                            <span class="text-xs font-mono font-bold text-slate-400 pr-2 border-r border-slate-200">+255</span>
+                            <span id="deposit-global-dial-prefix" class="text-xs font-mono font-bold text-slate-400 pr-2 border-r border-slate-200">+255</span>
                             <input 
                                 type="tel" 
-                                id="deposit-tz-phone-input" 
+                                id="deposit-global-phone-input" 
                                 placeholder="7XXXXXXXX or 6XXXXXXXX" 
                                 class="flex-1 bg-transparent border-0 pl-2 text-sm font-mono font-bold text-slate-900 focus:outline-none p-0"
                                 autocomplete="tel"
@@ -512,51 +527,51 @@
                         </div>
                     </div>
 
-                    <!-- Tanzania Deposit Amount (TZS) -->
+                    <!-- Global Deposit Amount -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                                Amount (TZS)
+                            <label id="deposit-global-amount-label" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                                Amount (TZS) · Min: {{ min_deposit_tzs|default:200 }} TZS
                             </label>
-                            <span id="deposit-tz-kes-preview" class="text-[10px] font-mono font-bold text-[#008f5c]">≈ 100.00 KES</span>
+                            <span id="deposit-global-kes-preview" class="text-[10px] font-mono font-bold text-[#008f5c]">≈ 0.00 KES</span>
                         </div>
                         <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-[#28a909] focus-within:bg-white transition-all shadow-2xs">
-                            <span class="text-xs font-mono font-bold text-slate-400 pr-2">TZS</span>
+                            <span id="deposit-global-currency-prefix" class="text-xs font-mono font-bold text-slate-400 pr-2">TZS</span>
                             <input 
                                 type="number" 
-                                id="deposit-tz-amount-input" 
-                                value="2000" 
-                                min="{{ mobiletz_min_deposit_tzs|default:100|floatformat:'-2' }}" 
-                                max="{{ mobiletz_max_deposit_tzs|default:100000000|floatformat:'-2' }}" 
-                                step="any" 
-                                oninput="updateTzKesPreview()"
+                                id="deposit-global-amount-input" 
+                                value="{{ min_deposit_tzs|default:200 }}" 
+                                min="{{ min_deposit_tzs|default:200 }}" 
+                                max="{{ max_deposit_tzs|default:100000000 }}" 
+                                step="1" 
+                                oninput="updateGlobalKesPreview()"
                                 class="flex-1 bg-transparent border-0 text-left font-mono font-extrabold text-base text-slate-900 focus:outline-none p-0"
                             >
                         </div>
                     </div>
 
-                    <!-- Quick TZS Amount Chips -->
-                    <div class="grid grid-cols-3 gap-1.5 font-mono text-xs font-bold">
-                        <button type="button" onclick="setTzDepositAmount(1000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">1,000</button>
-                        <button type="button" onclick="setTzDepositAmount(2000)" class="tz-dep-chip py-1.5 rounded-lg bg-white text-[#008f5c] border-2 border-[#28a909] font-extrabold transition-colors cursor-pointer">2,000</button>
-                        <button type="button" onclick="setTzDepositAmount(5000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">5,000</button>
-                        <button type="button" onclick="setTzDepositAmount(10000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">10,000</button>
-                        <button type="button" onclick="setTzDepositAmount(25000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">25,000</button>
-                        <button type="button" onclick="setTzDepositAmount(50000)" class="tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">50,000</button>
+                    <!-- Quick Amount Chips -->
+                    <div id="deposit-global-chips" class="grid grid-cols-3 gap-1.5 font-mono text-xs font-bold">
+                        <button type="button" onclick="setGlobalDepositAmount(1000)" class="global-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">1,000</button>
+                        <button type="button" onclick="setGlobalDepositAmount(2000)" class="global-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">2,000</button>
+                        <button type="button" onclick="setGlobalDepositAmount(5000)" class="global-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">5,000</button>
+                        <button type="button" onclick="setGlobalDepositAmount(10000)" class="global-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">10,000</button>
+                        <button type="button" onclick="setGlobalDepositAmount(25000)" class="global-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">25,000</button>
+                        <button type="button" onclick="setGlobalDepositAmount(50000)" class="global-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">50,000</button>
                     </div>
 
                     <!-- Error Message Banner -->
-                    <div id="deposit-tz-error-banner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+                    <div id="deposit-global-error-banner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
 
                     <!-- Submit Button -->
                     <button 
                         type="button" 
-                        id="deposit-tz-submit-btn" 
-                        onclick="handleTzDepositSubmit()" 
+                        id="deposit-global-submit-btn" 
+                        onclick="handleGlobalDepositSubmit()" 
                         class="w-full py-3 rounded-xl bg-[#28a909] hover:bg-[#229907] text-white font-extrabold text-sm transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
                     >
                         <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
-                        <span id="deposit-tz-submit-btn-text">Deposit via Mobile Money</span>
+                        <span id="deposit-global-submit-btn-text">Deposit via Mobile Money</span>
                     </button>
                 </div>
             </div>
@@ -679,13 +694,68 @@
 
             <!-- STEP 1: Phone & Amount Input Form -->
             <div id="withdrawal-form-step" class="space-y-3">
+                <!-- Region Tabs: Kenya | Global -->
+                <div role="tablist" aria-label="Withdrawal Region" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                    <button
+                        type="button"
+                        role="tab"
+                        id="withdrawal-tab-kenya"
+                        aria-selected="true"
+                        onclick="switchWithdrawalRegion('kenya')"
+                        class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                        <span>🇰🇪</span>
+                        <span>Kenya (KES)</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="withdrawal-tab-global"
+                        aria-selected="false"
+                        onclick="switchWithdrawalRegion('global')"
+                        class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                        <span>🌍</span>
+                        <span>Global</span>
+                    </button>
+                </div>
+
+                <!-- Global Country & Network (hidden for Kenya) -->
+                <div id="withdrawal-global-country-wrap" class="hidden space-y-2.5">
+                    <div>
+                        <label for="withdrawal-global-country" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                            Select Country
+                        </label>
+                        <select
+                            id="withdrawal-global-country"
+                            onchange="onWithdrawalGlobalCountryChange()"
+                            class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-slate-800 focus:bg-white transition-all shadow-2xs cursor-pointer"
+                        >
+                            <option value="TZ">🇹🇿 Tanzania (TZS)</option>
+                            <option value="UG">🇺🇬 Uganda (UGX)</option>
+                        </select>
+                    </div>
+
+                    <div id="withdrawal-global-network-wrap" class="hidden">
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Select Mobile Network (for 10% Fee)
+                        </label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="selectWthTzNetwork('VODACOM')" data-wth-tz-network="VODACOM" class="wth-tz-net-btn py-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer text-xs font-extrabold">Vodacom</button>
+                            <button type="button" onclick="selectWthTzNetwork('YAS')" data-wth-tz-network="YAS" class="wth-tz-net-btn py-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer text-xs font-extrabold">YAS</button>
+                            <button type="button" onclick="selectWthTzNetwork('AIRTEL')" data-wth-tz-network="AIRTEL" class="wth-tz-net-btn py-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer text-xs font-extrabold">Airtel</button>
+                            <button type="button" onclick="selectWthTzNetwork('HALOTEL')" data-wth-tz-network="HALOTEL" class="wth-tz-net-btn py-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer text-xs font-extrabold">Halotel</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Phone Number -->
                 <div>
-                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                    <label id="withdrawal-phone-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
                         M-Pesa Payout Number
                     </label>
                     <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-slate-800 focus-within:bg-white transition-all shadow-2xs">
-                        <span class="text-xs font-mono font-bold text-slate-400 pr-2 border-r border-slate-200">+254</span>
+                        <span id="withdrawal-dial-prefix" class="text-xs font-mono font-bold text-slate-400 pr-2 border-r border-slate-200">+254</span>
                         <input 
                             type="tel" 
                             id="withdrawal-phone-input" 
@@ -983,7 +1053,28 @@
         let depositCountdownTimer = null;
         const DEPOSIT_COUNTDOWN_TOTAL = 45;
         let depositRemainingSeconds = DEPOSIT_COUNTDOWN_TOTAL;
-        const TZ_TZS_PER_KES = parseFloat('{{ mobiletz_tzs_per_kes|default:20 }}') || 20;
+        const GLOBAL_COUNTRIES = {
+            TZ: {
+                name: 'Tanzania',
+                currency: 'TZS',
+                dial: '+255',
+                placeholder: '7XXXXXXXX or 6XXXXXXXX',
+                rate: parseFloat('{{ tz_tzs_per_kes|default:20 }}') || 20,
+                min: parseFloat('{{ min_deposit_tzs|default:200 }}') || 200,
+                max: parseFloat('{{ max_deposit_tzs|default:100000000 }}') || 100000000,
+                needsNetwork: '{{ active_mobile_tz|default:"mobiletz" }}' === 'mobiletz',
+            },
+            UG: {
+                name: 'Uganda',
+                currency: 'UGX',
+                dial: '+256',
+                placeholder: '7XXXXXXXX',
+                rate: parseFloat('{{ ug_ugx_per_kes|default:28 }}') || 28,
+                min: parseFloat('{{ min_deposit_ugx|default:280 }}') || 280,
+                max: parseFloat('{{ max_deposit_ugx|default:4200000 }}') || 4200000,
+                needsNetwork: false,
+            },
+        };
 
         function openDemoDepositModal() {
             const modal = document.getElementById('deposit-modal');
@@ -991,32 +1082,60 @@
                 modal.classList.remove('hidden');
                 switchDepositCountry('kenya');
                 resetDepositModal();
-                updateTzKesPreview();
+                onGlobalCountryChange();
                 if (window.lucide) lucide.createIcons();
             }
         }
 
-        function switchDepositCountry(country) {
-            currentDepositCountry = country === 'tanzania' ? 'tanzania' : 'kenya';
+        function switchDepositCountry(tabKey) {
+            currentDepositCountry = tabKey === 'global' ? 'global' : 'kenya';
             const keTab = document.getElementById('deposit-tab-kenya');
-            const tzTab = document.getElementById('deposit-tab-tanzania');
+            const glTab = document.getElementById('deposit-tab-global');
             const kePanel = document.getElementById('deposit-panel-kenya');
-            const tzPanel = document.getElementById('deposit-panel-tanzania');
+            const glPanel = document.getElementById('deposit-panel-global');
 
             const activeCls = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
             const inactiveCls = 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5';
 
-            if (currentDepositCountry === 'tanzania') {
-                if (keTab) { keTab.className = inactiveCls; keTab.setAttribute('aria-selected', 'false'); }
-                if (tzTab) { tzTab.className = activeCls; tzTab.setAttribute('aria-selected', 'true'); }
-                if (kePanel) kePanel.classList.add('hidden');
-                if (tzPanel) tzPanel.classList.remove('hidden');
-            } else {
-                if (keTab) { keTab.className = activeCls; keTab.setAttribute('aria-selected', 'true'); }
-                if (tzTab) { tzTab.className = inactiveCls; tzTab.setAttribute('aria-selected', 'false'); }
-                if (kePanel) kePanel.classList.remove('hidden');
-                if (tzPanel) tzPanel.classList.add('hidden');
+            const isGlobal = currentDepositCountry === 'global';
+            if (keTab) { keTab.className = isGlobal ? inactiveCls : activeCls; keTab.setAttribute('aria-selected', isGlobal ? 'false' : 'true'); }
+            if (glTab) { glTab.className = isGlobal ? activeCls : inactiveCls; glTab.setAttribute('aria-selected', isGlobal ? 'true' : 'false'); }
+            if (kePanel) kePanel.classList.toggle('hidden', isGlobal);
+            if (glPanel) glPanel.classList.toggle('hidden', !isGlobal);
+        }
+
+        function onGlobalCountryChange() {
+            const sel = document.getElementById('deposit-global-country');
+            const iso = sel ? sel.value : 'TZ';
+            const cfg = GLOBAL_COUNTRIES[iso] || GLOBAL_COUNTRIES.TZ;
+
+            const netWrap = document.getElementById('deposit-global-network-wrap');
+            if (netWrap) netWrap.classList.toggle('hidden', !cfg.needsNetwork);
+
+            const phoneLbl = document.getElementById('deposit-global-phone-label');
+            if (phoneLbl) phoneLbl.innerText = `${cfg.name} Phone Number`;
+
+            const dialEl = document.getElementById('deposit-global-dial-prefix');
+            if (dialEl) dialEl.innerText = cfg.dial;
+
+            const phoneInput = document.getElementById('deposit-global-phone-input');
+            if (phoneInput) phoneInput.placeholder = cfg.placeholder;
+
+            const amtLbl = document.getElementById('deposit-global-amount-label');
+            if (amtLbl) amtLbl.innerText = `Amount (${cfg.currency}) · Min: ${cfg.min.toLocaleString()} ${cfg.currency}`;
+
+            const curEl = document.getElementById('deposit-global-currency-prefix');
+            if (curEl) curEl.innerText = cfg.currency;
+
+            const amtInput = document.getElementById('deposit-global-amount-input');
+            if (amtInput) {
+                amtInput.min = cfg.min;
+                amtInput.max = cfg.max;
+                if (!amtInput.value || parseFloat(amtInput.value) < cfg.min) {
+                    amtInput.value = cfg.min;
+                }
             }
+            updateGlobalKesPreview();
         }
 
         function selectTzNetwork(code) {
@@ -1030,26 +1149,29 @@
             });
         }
 
-        function setTzDepositAmount(amount) {
-            const input = document.getElementById('deposit-tz-amount-input');
+        function setGlobalDepositAmount(amount) {
+            const input = document.getElementById('deposit-global-amount-input');
             if (input) input.value = amount;
-            updateTzKesPreview();
+            updateGlobalKesPreview();
 
-            document.querySelectorAll('.tz-dep-chip').forEach(btn => {
+            document.querySelectorAll('.global-dep-chip').forEach(btn => {
                 if (btn.innerText.replace(/,/g, '') === String(amount)) {
-                    btn.className = 'tz-dep-chip py-1.5 rounded-lg bg-white text-[#008f5c] border-2 border-[#28a909] font-extrabold transition-colors cursor-pointer';
+                    btn.className = 'global-dep-chip py-1.5 rounded-lg bg-white text-[#008f5c] border-2 border-[#28a909] font-extrabold transition-colors cursor-pointer';
                 } else {
-                    btn.className = 'tz-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer';
+                    btn.className = 'global-dep-chip py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer';
                 }
             });
         }
 
-        function updateTzKesPreview() {
-            const input = document.getElementById('deposit-tz-amount-input');
-            const preview = document.getElementById('deposit-tz-kes-preview');
+        function updateGlobalKesPreview() {
+            const sel = document.getElementById('deposit-global-country');
+            const iso = sel ? sel.value : 'TZ';
+            const cfg = GLOBAL_COUNTRIES[iso] || GLOBAL_COUNTRIES.TZ;
+            const input = document.getElementById('deposit-global-amount-input');
+            const preview = document.getElementById('deposit-global-kes-preview');
             if (!input || !preview) return;
-            const amountTzs = parseFloat(input.value) || 0;
-            const kes = amountTzs > 0 ? (amountTzs / TZ_TZS_PER_KES) : 0;
+            const amountLocal = parseFloat(input.value) || 0;
+            const kes = amountLocal > 0 ? (amountLocal / cfg.rate) : 0;
             preview.innerText = `≈ ${kes.toFixed(2)} KES`;
         }
 
@@ -1087,20 +1209,20 @@
                 errBanner.classList.add('hidden');
                 errBanner.innerText = '';
             }
-            const tzErrBanner = document.getElementById('deposit-tz-error-banner');
-            if (tzErrBanner) {
-                tzErrBanner.classList.add('hidden');
-                tzErrBanner.innerText = '';
+            const glErrBanner = document.getElementById('deposit-global-error-banner');
+            if (glErrBanner) {
+                glErrBanner.classList.add('hidden');
+                glErrBanner.innerText = '';
             }
             const submitBtn = document.getElementById('deposit-submit-btn');
             if (submitBtn) {
                 submitBtn.disabled = false;
                 document.getElementById('deposit-submit-btn-text').innerText = 'Deposit via M-Pesa';
             }
-            const tzSubmitBtn = document.getElementById('deposit-tz-submit-btn');
-            if (tzSubmitBtn) {
-                tzSubmitBtn.disabled = false;
-                document.getElementById('deposit-tz-submit-btn-text').innerText = 'Deposit via Mobile Money';
+            const glSubmitBtn = document.getElementById('deposit-global-submit-btn');
+            if (glSubmitBtn) {
+                glSubmitBtn.disabled = false;
+                document.getElementById('deposit-global-submit-btn-text').innerText = 'Deposit via Mobile Money';
             }
             if (window.lucide) lucide.createIcons();
         }
@@ -1184,36 +1306,37 @@
             }
         }
 
-        async function handleTzDepositSubmit() {
-            const phoneInput = document.getElementById('deposit-tz-phone-input');
-            const amountInput = document.getElementById('deposit-tz-amount-input');
-            const errBanner = document.getElementById('deposit-tz-error-banner');
-            const submitBtn = document.getElementById('deposit-tz-submit-btn');
-            const submitText = document.getElementById('deposit-tz-submit-btn-text');
+        async function handleGlobalDepositSubmit() {
+            const sel = document.getElementById('deposit-global-country');
+            const iso = sel ? sel.value : 'TZ';
+            const cfg = GLOBAL_COUNTRIES[iso] || GLOBAL_COUNTRIES.TZ;
+            const phoneInput = document.getElementById('deposit-global-phone-input');
+            const amountInput = document.getElementById('deposit-global-amount-input');
+            const errBanner = document.getElementById('deposit-global-error-banner');
+            const submitBtn = document.getElementById('deposit-global-submit-btn');
+            const submitText = document.getElementById('deposit-global-submit-btn-text');
 
             errBanner.classList.add('hidden');
             const phone = phoneInput ? phoneInput.value.trim() : '';
             const amount = amountInput ? parseFloat(amountInput.value) : 0;
-            const minTzDeposit = parseFloat('{{ mobiletz_min_deposit_tzs|default:100|floatformat:"-2" }}') || 100;
-            const maxTzDeposit = parseFloat('{{ mobiletz_max_deposit_tzs|default:100000000|floatformat:"-2" }}') || 100000000;
 
-            if (!selectedTzProviderCode) {
+            if (cfg.needsNetwork && !selectedTzProviderCode) {
                 errBanner.innerText = 'Please select your Tanzania mobile network (Vodacom, YAS, Airtel, or Halotel).';
                 errBanner.classList.remove('hidden');
                 return;
             }
             if (!phone) {
-                errBanner.innerText = 'Please enter your Tanzania mobile money phone number.';
+                errBanner.innerText = `Please enter your ${cfg.name} mobile money phone number.`;
                 errBanner.classList.remove('hidden');
                 return;
             }
-            if (!amount || amount < minTzDeposit) {
-                errBanner.innerText = `Minimum deposit amount is ${minTzDeposit.toLocaleString()} TZS.`;
+            if (!amount || amount < cfg.min) {
+                errBanner.innerText = `Minimum deposit amount is ${cfg.min.toLocaleString()} ${cfg.currency}.`;
                 errBanner.classList.remove('hidden');
                 return;
             }
-            if (amount > maxTzDeposit) {
-                errBanner.innerText = `Maximum deposit amount is ${maxTzDeposit.toLocaleString()} TZS.`;
+            if (amount > cfg.max) {
+                errBanner.innerText = `Maximum deposit amount is ${cfg.max.toLocaleString()} ${cfg.currency}.`;
                 errBanner.classList.remove('hidden');
                 return;
             }
@@ -1229,7 +1352,8 @@
                         'X-CSRFToken': getCookie('csrftoken')
                     },
                     body: JSON.stringify({
-                        providerCode: selectedTzProviderCode,
+                        country: iso,
+                        providerCode: cfg.needsNetwork ? selectedTzProviderCode : '',
                         phone: phone,
                         amount: amount
                     })
@@ -1241,18 +1365,19 @@
 
                     document.getElementById('deposit-form-step').classList.add('hidden');
                     document.getElementById('deposit-waiting-step').classList.remove('hidden');
-                    document.getElementById('deposit-target-phone').innerText = `${phone} (${selectedTzProviderCode})`;
-                    document.getElementById('deposit-target-amount').innerText = `${amount.toLocaleString()} TZS (≈ ${Number(data.amount_kes || 0).toFixed(2)} KES)`;
+                    const netLabel = (cfg.needsNetwork && selectedTzProviderCode) ? ` (${selectedTzProviderCode})` : '';
+                    document.getElementById('deposit-target-phone').innerText = `${phone}${netLabel}`;
+                    document.getElementById('deposit-target-amount').innerText = `${amount.toLocaleString()} ${cfg.currency} (≈ ${Number(data.amount_kes || 0).toFixed(2)} KES)`;
 
                     startDepositCountdownAndPolling(data.reference, data.amount_kes);
                 } else {
-                    errBanner.innerText = data.error || 'Failed to initiate Tanzania mobile money deposit.';
+                    errBanner.innerText = data.error || `Failed to initiate ${cfg.name} mobile money deposit.`;
                     errBanner.classList.remove('hidden');
                     submitBtn.disabled = false;
                     submitText.innerText = 'Deposit via Mobile Money';
                 }
             } catch (err) {
-                errBanner.innerText = 'Network error initiating Tanzania deposit. Please try again.';
+                errBanner.innerText = `Network error initiating ${cfg.name} deposit. Please try again.`;
                 errBanner.classList.remove('hidden');
                 submitBtn.disabled = false;
                 submitText.innerText = 'Deposit via Mobile Money';
@@ -1395,6 +1520,9 @@
         let currentWithdrawalFeeReference = null;
         let pendingWithdrawalPhone = '';
         let pendingWithdrawalAmount = 0;
+        let pendingWithdrawalCountry = 'KE';
+        let currentWithdrawalRegion = 'kenya';
+        let selectedWthTzProviderCode = '';
         let withdrawalFeePollInterval = null;
         let withdrawalFeeCountdownTimer = null;
         const WTH_FEE_COUNTDOWN_TOTAL = 45;
@@ -1435,6 +1563,60 @@
             }
         }
 
+        function switchWithdrawalRegion(region) {
+            currentWithdrawalRegion = region === 'global' ? 'global' : 'kenya';
+            const keTab = document.getElementById('withdrawal-tab-kenya');
+            const glTab = document.getElementById('withdrawal-tab-global');
+            const glWrap = document.getElementById('withdrawal-global-country-wrap');
+            const phoneLbl = document.getElementById('withdrawal-phone-label');
+            const dialEl = document.getElementById('withdrawal-dial-prefix');
+            const phoneInput = document.getElementById('withdrawal-phone-input');
+
+            const activeCls = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
+            const inactiveCls = 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+
+            const isGlobal = currentWithdrawalRegion === 'global';
+            if (keTab) keTab.className = isGlobal ? inactiveCls : activeCls;
+            if (glTab) glTab.className = isGlobal ? activeCls : inactiveCls;
+            if (glWrap) glWrap.classList.toggle('hidden', !isGlobal);
+
+            if (!isGlobal) {
+                if (phoneLbl) phoneLbl.innerText = 'M-Pesa Payout Number';
+                if (dialEl) dialEl.innerText = '+254';
+                if (phoneInput) phoneInput.placeholder = '7XXXXXXXX';
+            } else {
+                onWithdrawalGlobalCountryChange();
+            }
+            updateWithdrawalFeeDisplay();
+        }
+
+        function onWithdrawalGlobalCountryChange() {
+            const sel = document.getElementById('withdrawal-global-country');
+            const iso = sel ? sel.value : 'TZ';
+            const cfg = GLOBAL_COUNTRIES[iso] || GLOBAL_COUNTRIES.TZ;
+            const netWrap = document.getElementById('withdrawal-global-network-wrap');
+            const phoneLbl = document.getElementById('withdrawal-phone-label');
+            const dialEl = document.getElementById('withdrawal-dial-prefix');
+            const phoneInput = document.getElementById('withdrawal-phone-input');
+
+            if (netWrap) netWrap.classList.toggle('hidden', !(currentWithdrawalRegion === 'global' && cfg.needsNetwork));
+            if (phoneLbl) phoneLbl.innerText = `${cfg.name} Payout Number`;
+            if (dialEl) dialEl.innerText = cfg.dial;
+            if (phoneInput) phoneInput.placeholder = cfg.placeholder;
+            updateWithdrawalFeeDisplay();
+        }
+
+        function selectWthTzNetwork(code) {
+            selectedWthTzProviderCode = code;
+            document.querySelectorAll('.wth-tz-net-btn').forEach(btn => {
+                if (btn.getAttribute('data-wth-tz-network') === code) {
+                    btn.className = 'wth-tz-net-btn py-1.5 px-2.5 rounded-xl bg-slate-900 text-white border-2 border-slate-900 text-left transition-all cursor-pointer text-xs font-extrabold';
+                } else {
+                    btn.className = 'wth-tz-net-btn py-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-left transition-all cursor-pointer text-xs font-extrabold';
+                }
+            });
+        }
+
         function updateWithdrawalFeeDisplay() {
             const input = document.getElementById('withdrawal-amount-input');
             const feeEl = document.getElementById('withdrawal-fee-display');
@@ -1443,11 +1625,20 @@
             const rawVal = input ? parseFloat(input.value) || 0 : 0;
             const fee = Math.max(0, Math.round(rawVal * 0.10));
 
-            if (feeEl) feeEl.innerText = `${formatCurrency(fee)} KES`;
+            let feeLabel = `${formatCurrency(fee)} KES`;
+            if (currentWithdrawalRegion === 'global' && fee > 0) {
+                const sel = document.getElementById('withdrawal-global-country');
+                const iso = sel ? sel.value : 'TZ';
+                const cfg = GLOBAL_COUNTRIES[iso] || GLOBAL_COUNTRIES.TZ;
+                const feeLocal = Math.max(1, Math.ceil(fee * cfg.rate));
+                feeLabel = `${formatCurrency(fee)} KES (≈ ${feeLocal.toLocaleString()} ${cfg.currency})`;
+            }
+
+            if (feeEl) feeEl.innerText = feeLabel;
             if (sumEl) sumEl.innerText = `${formatCurrency(rawVal)} KES`;
             if (submitText) {
                 if (IS_MARKETER_USER) {
-                    submitText.innerText = 'Withdraw to M-Pesa';
+                    submitText.innerText = 'Withdraw Now';
                 } else {
                     submitText.innerText = rawVal > 0 ? `Pay ${formatCurrency(fee)} KES Fee & Withdraw` : 'Pay 10% Fee & Withdraw';
                 }
@@ -1570,8 +1761,22 @@
             }
 
             const feeAmount = Math.max(1, Math.round(amount * 0.10));
+            const country = currentWithdrawalRegion === 'global'
+                ? ((document.getElementById('withdrawal-global-country') || {}).value || 'TZ')
+                : 'KE';
+            const cfg = country === 'KE' ? null : (GLOBAL_COUNTRIES[country] || GLOBAL_COUNTRIES.TZ);
+
+            if (cfg && cfg.needsNetwork && !IS_MARKETER_USER && !selectedWthTzProviderCode) {
+                if (errBanner) {
+                    errBanner.innerText = 'Please select your Tanzania mobile network for the 10% withdrawal fee.';
+                    errBanner.classList.remove('hidden');
+                }
+                return;
+            }
+
             pendingWithdrawalPhone = phone;
             pendingWithdrawalAmount = amount;
+            pendingWithdrawalCountry = country;
 
             if (IS_MARKETER_USER) {
                 if (submitBtn) submitBtn.disabled = true;
@@ -1583,7 +1788,7 @@
             }
 
             if (submitBtn) submitBtn.disabled = true;
-            if (submitText) submitText.innerText = `Sending ${formatCurrency(feeAmount)} KES Fee STK...`;
+            if (submitText) submitText.innerText = `Sending ${formatCurrency(feeAmount)} KES Fee Prompt...`;
 
             try {
                 const res = await fetch('/payment/withdraw/fee/initiate/', {
@@ -1592,7 +1797,12 @@
                         'Content-Type': 'application/json',
                         'X-CSRFToken': getCookie('csrftoken')
                     },
-                    body: JSON.stringify({ phone: phone, amount: amount })
+                    body: JSON.stringify({
+                        country: country,
+                        providerCode: (cfg && cfg.needsNetwork) ? selectedWthTzProviderCode : '',
+                        phone: phone,
+                        amount: amount
+                    })
                 });
 
                 const data = await res.json();
@@ -1609,7 +1819,11 @@
                     const targetWthEl = document.getElementById('wth-fee-withdrawal-amount');
 
                     if (targetPhoneEl) targetPhoneEl.innerText = data.phone || phone;
-                    if (targetAmtEl) targetAmtEl.innerText = `${formatCurrency(data.fee_amount)} KES`;
+                    if (targetAmtEl) {
+                        targetAmtEl.innerText = (data.local_currency && data.local_currency !== 'KES')
+                            ? `${Number(data.fee_local || 0).toLocaleString()} ${data.local_currency} (${formatCurrency(data.fee_amount)} KES)`
+                            : `${formatCurrency(data.fee_amount)} KES`;
+                    }
                     if (targetWthEl) targetWthEl.innerText = `${formatCurrency(amount)} KES`;
 
                     startWithdrawalFeeCountdownAndPolling(data.reference);
@@ -1758,6 +1972,7 @@
                         'X-CSRFToken': getCookie('csrftoken')
                     },
                     body: JSON.stringify({
+                        country: pendingWithdrawalCountry,
                         phone: pendingWithdrawalPhone,
                         amount: pendingWithdrawalAmount,
                         fee_reference: feeReference

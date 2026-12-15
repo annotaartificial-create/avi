@@ -1,14 +1,16 @@
 import hashlib
 import hmac
 import json
+import os
 from decimal import Decimal
 from unittest.mock import patch, MagicMock
 
 from django.test import TestCase, override_settings
 
 from payment.models import PaymentLedger, Wallet
-from payment.providers import get_payment_provider, PaymentProviderError
+from payment.providers import get_payment_provider, get_tz_payment_provider, PaymentProviderError
 from payment.providers.base import TransactionStatusResult
+from payment.providers.infinexpay import InfinexPayProvider
 from payment.providers.lipalink import LipaLinkProvider
 from payment.providers.mobiletz import MobileTzProvider
 
@@ -448,11 +450,13 @@ class TanzaniaDepositViewTests(TestCase):
 
     @override_settings(
         ACTIVE_PAYMENT_PROVIDER="payhero",
+        ACTIVE_MOBILE_TZ="mobiletz",
         MOBILETZ_API_KEY="test_tz_pub_key",
         MOBILETZ_API_SECRET="test_tz_sec_key",
-        MOBILETZ_TZS_PER_KES=Decimal("20"),
-        MOBILETZ_MIN_DEPOSIT_TZS=Decimal("100"),
+        TZ_TZS_PER_KES=Decimal("20"),
+        GLOBAL_MIN_DEPOSIT_KES=Decimal("50"),
     )
+    @patch.dict(os.environ, {"GLOBAL_MIN_DEPOSIT_KES": "50"}, clear=False)
     @patch("payment.providers.mobiletz.requests.post")
     def test_initiate_tz_deposit_view_uses_mobiletz_alongside_active_provider(self, mock_post):
         mock_resp = MagicMock()
@@ -504,4 +508,235 @@ class TanzaniaDepositViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertFalse(response.json()["success"])
+
+
+class InfinexPayProviderTests(TestCase):
+    def setUp(self):
+        self.api_key = "test_infinex_key"
+        self.api_secret = "test_infinex_secret"
+        self.account_id = "14"
+        self.webhook_secret = "test_webhook_secret_123"
+
+    @override_settings(ACTIVE_MOBILE_TZ="infinexpay")
+    def test_factory_resolves_infinexpay_via_active_mobile_tz(self):
+        provider = get_tz_payment_provider()
+        self.assertIsInstance(provider, InfinexPayProvider)
+        self.assertEqual(provider.name, "infinexpay")
+
+    @override_settings(
+        INFINEXPAY_API_KEY="test_infinex_key",
+        INFINEXPAY_API_SECRET="test_infinex_secret",
+        INFINEXPAY_PAYMENT_ACCOUNT_ID="14",
+    )
+    @patch("payment.providers.infinexpay.requests.post")
+    def test_initiate_deposit_tz_whole_number_success(self, mock_post):
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "success": True,
+            "message": "STK push initiated",
+            "transaction_id": "gw_1042",
+            "checkout_request_id": "gw_1042",
+            "fee_deducted": 1.5,
+            "action": "prompt",
+            "redirect_url": None,
+        }
+        mock_post.return_value = mock_resp
+
+        provider = InfinexPayProvider()
+        result = provider.initiate_deposit(
+            reference="DEP-TZ-9001",
+            phone="0712345678",
+            amount_kes=500,
+            amount_usd=Decimal("0.00"),
+            country="TZ",
+            amount_tzs=Decimal("10000.00"),
+        )
+
+        self.assertTrue(result.success)
+        self.assertEqual(result.provider_reference, "gw_1042")
+        mock_post.assert_called_once()
+        args, kwargs = mock_post.call_args
+        self.assertEqual(args[0], "https://infinexpay.co.ke/api/v2/stkpush.php")
+        self.assertEqual(kwargs["headers"]["X-API-Key"], self.api_key)
+        self.assertEqual(kwargs["headers"]["X-API-Secret"], self.api_secret)
+        self.assertEqual(kwargs["json"]["payment_account_id"], 14)
+        self.assertEqual(kwargs["json"]["country"], "TZ")
+        self.assertEqual(kwargs["json"]["phone"], "255712345678")
+        self.assertEqual(kwargs["json"]["amount"], 10000)
+        self.assertIsInstance(kwargs["json"]["amount"], int)
+
+    @override_settings(
+        INFINEXPAY_API_KEY="test_infinex_key",
+        INFINEXPAY_API_SECRET="test_infinex_secret",
+        INFINEXPAY_PAYMENT_ACCOUNT_ID="14",
+    )
+    @patch("payment.providers.infinexpay.requests.post")
+    def test_query_deposit_posts_to_status_php(self, mock_post):
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "success": True,
+            "status": "success",
+            "transaction_id": "gw_1042",
+            "mpesa_receipt": "RBC9982XX",
+        }
+        mock_post.return_value = mock_resp
+
+        provider = InfinexPayProvider()
+        result = provider.query_deposit(provider_reference="gw_1042")
+
+        self.assertEqual(result.status, "paid")
+        self.assertEqual(result.receipt_number, "RBC9982XX")
+        args, kwargs = mock_post.call_args
+        self.assertEqual(args[0], "https://infinexpay.co.ke/api/v2/status.php")
+        self.assertEqual(kwargs["json"], {"transaction_id": "gw_1042"})
+
+    @override_settings(INFINEXPAY_WEBHOOK_SECRET="test_webhook_secret_123")
+    def test_parse_webhook_with_valid_signature(self):
+        payload = {
+            "status": "success",
+            "transaction_id": "OP_PAY_881272",
+            "mpesa_receipt": "RBC9982XX",
+            "amount": 10000,
+            "phone": "255712345678",
+            "reference": "DEP-TZ-9001",
+        }
+        raw_body = json.dumps(payload).encode("utf-8")
+        sig = "sha256=" + hmac.new(
+            self.webhook_secret.encode("utf-8"),
+            raw_body,
+            hashlib.sha256,
+        ).hexdigest()
+
+        provider = InfinexPayProvider()
+        parsed = provider.parse_webhook(
+            raw_body=raw_body,
+            headers={"X-Webhook-Signature": sig},
+        )
+        self.assertEqual(parsed.status, "paid")
+        self.assertEqual(parsed.reference, "DEP-TZ-9001")
+        self.assertEqual(parsed.provider_reference, "OP_PAY_881272")
+        self.assertEqual(parsed.receipt_number, "RBC9982XX")
+
+    @override_settings(INFINEXPAY_WEBHOOK_SECRET="test_webhook_secret_123")
+    def test_parse_webhook_invalid_signature_raises(self):
+        provider = InfinexPayProvider()
+        with self.assertRaises(PaymentProviderError):
+            provider.parse_webhook(
+                raw_body=b'{"status":"success","reference":"DEP-TZ-9001"}',
+                headers={"X-Webhook-Signature": "sha256=bad"},
+            )
+
+
+class UgandaAndSingleSourceLimitsTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            email="ugplayer@example.com",
+            password="testpassword123",
+            username="ugplayer",
+        )
+        Wallet.objects.get_or_create(user=self.user)
+        self.client.force_login(self.user)
+
+    @override_settings(
+        ACTIVE_MOBILE_TZ="infinexpay",
+        INFINEXPAY_API_KEY="test_infinex_key",
+        INFINEXPAY_API_SECRET="test_infinex_secret",
+        INFINEXPAY_PAYMENT_ACCOUNT_ID="14",
+        UG_UGX_PER_KES=Decimal("28"),
+        GLOBAL_MIN_DEPOSIT_KES=Decimal("100"),
+    )
+    @patch.dict(os.environ, {"GLOBAL_MIN_DEPOSIT_KES": "100"}, clear=False)
+    @patch("payment.providers.infinexpay.requests.post")
+    def test_uganda_deposit_derives_min_from_kes_and_converts(self, mock_post):
+        # Below derived min (100 * 28 = 2800 UGX) should fail
+        low_resp = self.client.post(
+            "/payment/deposit/tz/initiate/",
+            data=json.dumps({"country": "UG", "phone": "0772123456", "amount": 2000}),
+            content_type="application/json",
+        )
+        self.assertEqual(low_resp.status_code, 400)
+        self.assertIn("2,800 UGX", low_resp.json()["error"])
+
+        # Valid amount (5600 UGX = 200.00 KES)
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "success": True,
+            "message": "STK push initiated",
+            "transaction_id": "gw_ug_101",
+        }
+        mock_post.return_value = mock_resp
+
+        ok_resp = self.client.post(
+            "/payment/deposit/tz/initiate/",
+            data=json.dumps({"country": "UG", "phone": "0772123456", "amount": 5600}),
+            content_type="application/json",
+        )
+        self.assertEqual(ok_resp.status_code, 200)
+        data = ok_resp.json()
+        self.assertEqual(data["country"], "UG")
+        self.assertEqual(data["currency"], "UGX")
+        self.assertEqual(data["amount_kes"], 200.0)
+        self.assertEqual(data["provider"], "infinexpay")
+
+    @override_settings(
+        ACTIVE_MOBILE_TZ="infinexpay",
+        INFINEXPAY_API_KEY="test_infinex_key",
+        INFINEXPAY_API_SECRET="test_infinex_secret",
+        INFINEXPAY_PAYMENT_ACCOUNT_ID="14",
+        UG_UGX_PER_KES=Decimal("28"),
+        MIN_WITHDRAWAL_AMOUNT=Decimal("500"),
+    )
+    @patch.dict(os.environ, {"MIN_WITHDRAWAL_AMOUNT": "500"}, clear=False)
+    @patch("payment.providers.infinexpay.requests.post")
+    def test_global_uganda_withdrawal_fee_and_withdrawal(self, mock_post):
+        wallet = Wallet.objects.get(user=self.user)
+        wallet.balance = Decimal("2000.00")
+        wallet.save(update_fields=["balance"])
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "success": True,
+            "message": "STK push initiated",
+            "transaction_id": "gw_wfee_ug_1",
+        }
+        mock_post.return_value = mock_resp
+
+        fee_resp = self.client.post(
+            "/payment/withdraw/fee/initiate/",
+            data=json.dumps({"country": "UG", "phone": "0772123456", "amount": 1000}),
+            content_type="application/json",
+        )
+        self.assertEqual(fee_resp.status_code, 200)
+        fee_data = fee_resp.json()
+        self.assertTrue(fee_data["success"])
+        self.assertEqual(fee_data["country"], "UG")
+        self.assertEqual(fee_data["local_currency"], "UGX")
+        self.assertEqual(fee_data["fee_amount"], 100.0)
+        self.assertEqual(fee_data["fee_local"], 2800)
+
+        # Mark fee ledger as paid and finalize withdrawal
+        fee_ledger = PaymentLedger.objects.get(reference=fee_data["reference"])
+        fee_ledger.status = PaymentLedger.Status.COMPLETED
+        fee_ledger.save(update_fields=["status"])
+
+        wth_resp = self.client.post(
+            "/payment/withdraw/initiate/",
+            data=json.dumps({
+                "country": "UG",
+                "phone": "0772123456",
+                "amount": 1000,
+                "fee_reference": fee_data["reference"],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(wth_resp.status_code, 200)
+        wth_data = wth_resp.json()
+        self.assertTrue(wth_data["success"])
+        self.assertEqual(wth_data["phone"], "256772123456")
 

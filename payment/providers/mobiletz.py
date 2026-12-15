@@ -75,11 +75,13 @@ class MobileTzProvider(BasePaymentProvider):
         }
 
     @classmethod
-    def normalize_phone(cls, phone: str) -> str:
+    def normalize_phone(cls, phone: str, country: str = "TZ") -> str:
         """
         Normalize Tanzania phone numbers to international format 255[67]XXXXXXXX.
         Accepts 2557XXXXXXXX, +2557XXXXXXXX, 07XXXXXXXX, 06XXXXXXXX, or 9-digit 7XXXXXXXX/6XXXXXXXX.
         """
+        if str(country or "TZ").strip().upper() != "TZ":
+            raise PaymentProviderError("The mobiletz provider only supports Tanzania (TZ).")
         digits = "".join(c for c in str(phone or "") if c.isdigit())
         if digits.startswith("0") and len(digits) == 10:
             digits = "255" + digits[1:]
@@ -137,6 +139,7 @@ class MobileTzProvider(BasePaymentProvider):
         provider_code: str = "",
         amount_tzs: int | float | Decimal | None = None,
         description: str = "",
+        **kwargs: Any,
     ) -> DepositInitiateResult:
         """
         Initiate a Tanzania mobile-money collection:

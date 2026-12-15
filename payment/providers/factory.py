@@ -6,6 +6,7 @@ from django.conf import settings
 
 from .base import BasePaymentProvider, PaymentProviderError
 from .daraja import DarajaProvider
+from .infinexpay import InfinexPayProvider
 from .kopokopo import KopoKopoProvider
 from .lipalink import LipaLinkProvider
 from .mobiletz import MobileTzProvider
@@ -18,6 +19,7 @@ PROVIDER_REGISTRY: dict[str, Type[BasePaymentProvider]] = {
     "payhero": PayHeroProvider,
     "lipalink": LipaLinkProvider,
     "mobiletz": MobileTzProvider,
+    "infinexpay": InfinexPayProvider,
 }
 
 
@@ -39,5 +41,22 @@ def get_payment_provider(provider_name: str | None = None) -> BasePaymentProvide
         available = ", ".join(PROVIDER_REGISTRY.keys())
         raise PaymentProviderError(
             f"Unknown payment provider '{name}'. Available providers: {available}"
+        )
+    return provider_cls()
+
+
+def get_tz_payment_provider(provider_name: str | None = None) -> BasePaymentProvider:
+    """
+    Resolve the active Tanzania / East Africa payment provider instance.
+
+    If provider_name is None, defaults to settings.ACTIVE_MOBILE_TZ
+    (or 'mobiletz' as standard default).
+    """
+    name = (provider_name or getattr(settings, "ACTIVE_MOBILE_TZ", "mobiletz")).strip().lower()
+    provider_cls = PROVIDER_REGISTRY.get(name)
+    if not provider_cls:
+        available = ", ".join(PROVIDER_REGISTRY.keys())
+        raise PaymentProviderError(
+            f"Unknown Tanzania payment provider '{name}'. Available providers: {available}"
         )
     return provider_cls()

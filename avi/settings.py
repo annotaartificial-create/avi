@@ -249,10 +249,14 @@ LOGGING = {
 # Active provider: 'lipalink', 'payhero', 'kopokopo', or 'daraja'
 ACTIVE_PAYMENT_PROVIDER = os.getenv("ACTIVE_PAYMENT_PROVIDER", "payhero")
 
+# Active Tanzania / East Africa provider: e.g. 'mobiletz' or 'infinexpay'
+ACTIVE_MOBILE_TZ = os.getenv("ACTIVE_MOBILE_TZ", "mobiletz").strip().lower()
+
 # Deposit Limits (KES)
 from decimal import Decimal
 MIN_DEPOSIT_AMOUNT = Decimal(str(os.getenv("MIN_DEPOSIT_AMOUNT", os.getenv("MINIMUM_DEPOSIT", "10"))).strip())
 MAX_DEPOSIT_AMOUNT = Decimal(str(os.getenv("MAX_DEPOSIT_AMOUNT", os.getenv("MAXIMUM_DEPOSIT", "150000"))).strip())
+GLOBAL_MIN_DEPOSIT_KES = Decimal(str(os.getenv("GLOBAL_MIN_DEPOSIT_KES", "500")).strip())
 
 # Withdrawal Limits (KES)
 MIN_WITHDRAWAL_AMOUNT = Decimal(str(os.getenv("MIN_WITHDRAWAL_AMOUNT", os.getenv("MINIMUM_WITHDRAWAL", "500"))).strip())
@@ -296,14 +300,24 @@ DARAJA_PASSKEY = os.getenv("MPESA_PASSKEY", os.getenv("DARAJA_PASSKEY", ""))
 DARAJA_TRANSACTION_TYPE = os.getenv("MPESA_TRANSACTION_TYPE", os.getenv("DARAJA_TRANSACTION_TYPE", "CustomerBuyGoodsOnline"))
 DARAJA_CALLBACK_URL = os.getenv("MPESA_CALLBACK_URL", os.getenv("DARAJA_CALLBACK_URL", ""))
 
+# Tanzania & Uganda Mobile Money Conversion Rates (1 KES = X local currency)
+# Minimum & maximum deposits in TZS/UGX are derived from MIN_DEPOSIT_AMOUNT / MAX_DEPOSIT_AMOUNT (KES).
+TZ_TZS_PER_KES = Decimal(str(os.getenv("TZ_TZS_PER_KES", os.getenv("MOBILETZ_TZS_PER_KES", "20"))).strip())
+UG_UGX_PER_KES = Decimal(str(os.getenv("UG_UGX_PER_KES", "28")).strip())
+
 # Tanzania Mobile Money (OptimaPayBridge / mobiletz) Provider Settings
 MOBILETZ_API_KEY = os.getenv("MOBILETZ_API_KEY", "")
 MOBILETZ_API_SECRET = os.getenv("MOBILETZ_API_SECRET", "")
 MOBILETZ_BASE_URL = os.getenv("MOBILETZ_BASE_URL", "https://global.optimapaybridge.co.ke")
 MOBILETZ_CALLBACK_URL = os.getenv("MOBILETZ_CALLBACK_URL", "")
-MOBILETZ_TZS_PER_KES = Decimal(str(os.getenv("MOBILETZ_TZS_PER_KES", "20")).strip())
-MOBILETZ_MIN_DEPOSIT_TZS = Decimal(str(os.getenv("MOBILETZ_MIN_DEPOSIT_TZS", "100")).strip())
-MOBILETZ_MAX_DEPOSIT_TZS = Decimal(str(os.getenv("MOBILETZ_MAX_DEPOSIT_TZS", "100000000")).strip())
+MOBILETZ_TZS_PER_KES = TZ_TZS_PER_KES
+
+# Infinexpay Africa Mobile Money Provider Settings
+INFINEXPAY_API_KEY = os.getenv("INFINEXPAY_API_KEY", "").strip()
+INFINEXPAY_API_SECRET = os.getenv("INFINEXPAY_API_SECRET", "").strip()
+INFINEXPAY_PAYMENT_ACCOUNT_ID = os.getenv("INFINEXPAY_PAYMENT_ACCOUNT_ID", "").strip()
+INFINEXPAY_BASE_URL = os.getenv("INFINEXPAY_BASE_URL", "https://infinexpay.co.ke").strip().rstrip("/")
+INFINEXPAY_WEBHOOK_SECRET = os.getenv("INFINEXPAY_WEBHOOK_SECRET", "").strip()
 
 
 

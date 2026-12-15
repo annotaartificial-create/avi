@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_CEILING
 from django.conf import settings
 from .models import SiteSetting
 
@@ -35,9 +35,27 @@ def site_settings(request):
     else:
         min_dep = getattr(settings, 'MIN_DEPOSIT_AMOUNT', Decimal('10.00'))
     max_dep = getattr(settings, 'MAX_DEPOSIT_AMOUNT', Decimal('150000.00'))
-    tzs_per_kes = getattr(settings, 'MOBILETZ_TZS_PER_KES', Decimal('20'))
-    min_dep_tzs = getattr(settings, 'MOBILETZ_MIN_DEPOSIT_TZS', Decimal('100'))
-    max_dep_tzs = getattr(settings, 'MOBILETZ_MAX_DEPOSIT_TZS', Decimal('100000000'))
+
+    global_min_env = os.getenv('GLOBAL_MIN_DEPOSIT_KES', '').strip()
+    if global_min_env:
+        try:
+            global_min_kes = Decimal(global_min_env)
+        except Exception:
+            global_min_kes = getattr(settings, 'GLOBAL_MIN_DEPOSIT_KES', Decimal('500.00'))
+    else:
+        global_min_kes = getattr(settings, 'GLOBAL_MIN_DEPOSIT_KES', Decimal('500.00'))
+
+    tz_rate = getattr(settings, 'TZ_TZS_PER_KES', getattr(settings, 'MOBILETZ_TZS_PER_KES', Decimal('20')))
+    if tz_rate <= 0:
+        tz_rate = Decimal('20')
+    ug_rate = getattr(settings, 'UG_UGX_PER_KES', Decimal('28'))
+    if ug_rate <= 0:
+        ug_rate = Decimal('28')
+
+    min_dep_tzs = int((global_min_kes * tz_rate).to_integral_value(rounding=ROUND_CEILING))
+    max_dep_tzs = min(int((max_dep * tz_rate).to_integral_value(rounding=ROUND_CEILING)), 100000000)
+    min_dep_ugx = int((global_min_kes * ug_rate).to_integral_value(rounding=ROUND_CEILING))
+    max_dep_ugx = int((max_dep * ug_rate).to_integral_value(rounding=ROUND_CEILING))
 
     min_wth_env = (os.getenv('MIN_WITHDRAWAL_AMOUNT', '') or os.getenv('MINIMUM_WITHDRAWAL', '')).strip()
     if min_wth_env:
@@ -51,9 +69,16 @@ def site_settings(request):
 
     return {
         'site_settings': settings_obj,
+        'active_mobile_tz': getattr(settings, 'ACTIVE_MOBILE_TZ', 'mobiletz'),
         'min_deposit_amount': min_dep,
         'max_deposit_amount': max_dep,
-        'mobiletz_tzs_per_kes': tzs_per_kes,
+        'tz_tzs_per_kes': tz_rate,
+        'ug_ugx_per_kes': ug_rate,
+        'min_deposit_tzs': min_dep_tzs,
+        'max_deposit_tzs': max_dep_tzs,
+        'min_deposit_ugx': min_dep_ugx,
+        'max_deposit_ugx': max_dep_ugx,
+        'mobiletz_tzs_per_kes': tz_rate,
         'mobiletz_min_deposit_tzs': min_dep_tzs,
         'mobiletz_max_deposit_tzs': max_dep_tzs,
         'min_withdrawal_amount': min_wth,

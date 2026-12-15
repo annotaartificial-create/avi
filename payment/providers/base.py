@@ -64,6 +64,7 @@ class BasePaymentProvider(ABC):
         amount_kes: int,
         amount_usd: Decimal,
         callback_url: str = "",
+        **kwargs: Any,
     ) -> DepositInitiateResult:
         """Send STK push or initiate payment with provider."""
         ...

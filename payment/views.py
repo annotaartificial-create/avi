@@ -4,7 +4,7 @@ import json
 import logging
 import os
 import secrets
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_CEILING
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -18,9 +18,8 @@ from django.views.decorators.http import require_GET, require_POST
 import requests
 
 from .models import PaymentLedger, Wallet
-from .providers.factory import get_payment_provider
+from .providers.factory import get_payment_provider, get_tz_payment_provider
 from .providers.base import PaymentProviderError
-from .providers.mobiletz import MobileTzProvider
 
 logger = logging.getLogger(__name__)
 
@@ -181,11 +180,81 @@ def initiate_deposit_view(request):
         return JsonResponse({"success": False, "error": f"Failed to initiate STK push: {exc}"}, status=500)
 
 
+EA_DEPOSIT_COUNTRIES = {
+    "TZ": {
+        "name": "Tanzania",
+        "currency": "TZS",
+        "rate_setting": "TZ_TZS_PER_KES",
+        "fallback_rate_setting": "MOBILETZ_TZS_PER_KES",
+        "default_rate": Decimal("20"),
+        "max_cap": Decimal("100000000"),
+    },
+    "UG": {
+        "name": "Uganda",
+        "currency": "UGX",
+        "rate_setting": "UG_UGX_PER_KES",
+        "fallback_rate_setting": None,
+        "default_rate": Decimal("28"),
+        "max_cap": None,
+    },
+}
+
+
+def _get_kes_deposit_limits() -> tuple[Decimal, Decimal]:
+    """Single source of truth for Kenya deposit min/max in KES."""
+    min_env = os.getenv("MIN_DEPOSIT_AMOUNT", "").strip()
+    if min_env:
+        try:
+            min_deposit = Decimal(min_env)
+        except Exception:
+            min_deposit = getattr(settings, "MIN_DEPOSIT_AMOUNT", Decimal("10.00"))
+    else:
+        min_deposit = getattr(settings, "MIN_DEPOSIT_AMOUNT", Decimal("10.00"))
+    max_deposit = getattr(settings, "MAX_DEPOSIT_AMOUNT", Decimal("150000.00"))
+    return min_deposit, max_deposit
+
+
+def _get_global_deposit_limits() -> tuple[Decimal, Decimal]:
+    """Single source of truth for Global (TZ/UG) deposit min/max in KES."""
+    min_env = os.getenv("GLOBAL_MIN_DEPOSIT_KES", "").strip()
+    if min_env:
+        try:
+            min_deposit = Decimal(min_env)
+        except Exception:
+            min_deposit = getattr(settings, "GLOBAL_MIN_DEPOSIT_KES", Decimal("500.00"))
+    else:
+        min_deposit = getattr(settings, "GLOBAL_MIN_DEPOSIT_KES", Decimal("500.00"))
+    max_deposit = getattr(settings, "MAX_DEPOSIT_AMOUNT", Decimal("150000.00"))
+    return min_deposit, max_deposit
+
+
+def _get_ea_country_rate(country: str) -> Decimal:
+    cfg = EA_DEPOSIT_COUNTRIES.get(country, EA_DEPOSIT_COUNTRIES["TZ"])
+    rate = getattr(settings, cfg["rate_setting"], None)
+    if rate is None and cfg["fallback_rate_setting"]:
+        rate = getattr(settings, cfg["fallback_rate_setting"], None)
+    if rate is None:
+        rate = cfg["default_rate"]
+    rate_dec = Decimal(str(rate))
+    return rate_dec if rate_dec > 0 else cfg["default_rate"]
+
+
+def _normalize_ea_phone(provider, raw_phone: str, country: str) -> str:
+    normalize_phone_fn = getattr(provider, "normalize_phone", None)
+    if callable(normalize_phone_fn):
+        try:
+            return normalize_phone_fn(raw_phone, country=country)
+        except TypeError:
+            return normalize_phone_fn(raw_phone)
+    return "".join(c for c in raw_phone if c.isdigit())
+
+
 @login_required
 @require_POST
 def initiate_tz_deposit_view(request):
     """
-    Initiates a Tanzania mobile-money collection via the mobiletz provider.
+    Initiates a Tanzania (TZS) or Uganda (UGX) mobile-money collection via settings.ACTIVE_MOBILE_TZ.
+    Derives minimum/maximum local deposit limits from MIN_DEPOSIT_AMOUNT / MAX_DEPOSIT_AMOUNT (KES).
     Runs alongside the active Kenya payment provider without changing ACTIVE_PAYMENT_PROVIDER.
     """
     try:
@@ -193,46 +262,80 @@ def initiate_tz_deposit_view(request):
     except Exception:
         return JsonResponse({"success": False, "error": "Invalid request format. JSON expected."}, status=400)
 
+    country = str(body.get("country") or "TZ").strip().upper()
+    country_cfg = EA_DEPOSIT_COUNTRIES.get(country)
+    if not country_cfg:
+        return JsonResponse({"success": False, "error": f"Unsupported country '{country}'. Use TZ or UG."}, status=400)
+
+    local_currency = country_cfg["currency"]
+    country_name = country_cfg["name"]
+
     raw_provider_code = str(body.get("providerCode") or body.get("provider_code") or "").strip()
     raw_phone = str(body.get("phone", "")).strip()
     raw_amount = body.get("amount")
 
     try:
-        provider_code = MobileTzProvider.validate_provider_code(raw_provider_code)
-    except PaymentProviderError as exc:
-        return JsonResponse({"success": False, "error": str(exc)}, status=400)
+        provider = get_tz_payment_provider()
+    except Exception as exc:
+        logger.error("Failed to resolve ACTIVE_MOBILE_TZ payment provider: %s", exc)
+        return JsonResponse({"success": False, "error": f"Payment gateway configuration error: {exc}"}, status=500)
+
+    validate_code_fn = getattr(provider, "validate_provider_code", None)
+    if callable(validate_code_fn):
+        try:
+            provider_code = validate_code_fn(raw_provider_code)
+        except PaymentProviderError as exc:
+            return JsonResponse({"success": False, "error": str(exc)}, status=400)
+    else:
+        provider_code = raw_provider_code.upper()
 
     if not raw_phone:
-        return JsonResponse({"success": False, "error": "Please enter your Tanzania mobile money phone number."}, status=400)
+        return JsonResponse({"success": False, "error": f"Please enter your {country_name} mobile money phone number."}, status=400)
 
-    try:
-        clean_phone = MobileTzProvider.normalize_phone(raw_phone)
-    except PaymentProviderError as exc:
-        return JsonResponse({"success": False, "error": str(exc)}, status=400)
+    normalize_phone_fn = getattr(provider, "normalize_phone", None)
+    if callable(normalize_phone_fn):
+        try:
+            clean_phone = normalize_phone_fn(raw_phone, country=country)
+        except TypeError:
+            try:
+                clean_phone = normalize_phone_fn(raw_phone)
+            except PaymentProviderError as exc:
+                return JsonResponse({"success": False, "error": str(exc)}, status=400)
+        except PaymentProviderError as exc:
+            return JsonResponse({"success": False, "error": str(exc)}, status=400)
+    else:
+        clean_phone = "".join(c for c in raw_phone if c.isdigit())
 
     if raw_amount is None or str(raw_amount).strip() == "":
-        return JsonResponse({"success": False, "error": "Please specify a deposit amount in TZS."}, status=400)
+        return JsonResponse({"success": False, "error": f"Please specify a deposit amount in {local_currency}."}, status=400)
 
-    min_tz_deposit = getattr(settings, "MOBILETZ_MIN_DEPOSIT_TZS", Decimal("100"))
-    max_tz_deposit = getattr(settings, "MOBILETZ_MAX_DEPOSIT_TZS", Decimal("100000000"))
+    rate = getattr(settings, country_cfg["rate_setting"], None)
+    if rate is None and country_cfg["fallback_rate_setting"]:
+        rate = getattr(settings, country_cfg["fallback_rate_setting"], None)
+    if rate is None:
+        rate = country_cfg["default_rate"]
+    rate = Decimal(str(rate))
+    if rate <= 0:
+        rate = country_cfg["default_rate"]
+
+    min_kes, max_kes = _get_global_deposit_limits()
+    min_local = (min_kes * rate).to_integral_value(rounding=ROUND_CEILING)
+    max_local = (max_kes * rate).to_integral_value(rounding=ROUND_CEILING)
+    if country_cfg["max_cap"] is not None:
+        max_local = min(max_local, country_cfg["max_cap"])
 
     try:
-        amount_tzs = Decimal(str(raw_amount)).quantize(Decimal("0.01"))
-        if amount_tzs <= 0:
+        amount_local = Decimal(str(raw_amount)).quantize(Decimal("0.01"))
+        if amount_local <= 0:
             return JsonResponse({"success": False, "error": "Deposit amount must be greater than zero."}, status=400)
-        if amount_tzs < min_tz_deposit:
-            min_str = f"{int(min_tz_deposit):,}" if min_tz_deposit == int(min_tz_deposit) else f"{min_tz_deposit:,}"
-            return JsonResponse({"success": False, "error": f"Minimum deposit amount is {min_str} TZS."}, status=400)
-        if amount_tzs > max_tz_deposit:
-            max_str = f"{int(max_tz_deposit):,}" if max_tz_deposit == int(max_tz_deposit) else f"{max_tz_deposit:,}"
-            return JsonResponse({"success": False, "error": f"Maximum deposit amount is {max_str} TZS."}, status=400)
+        if amount_local < min_local:
+            return JsonResponse({"success": False, "error": f"Minimum deposit amount is {int(min_local):,} {local_currency}."}, status=400)
+        if amount_local > max_local:
+            return JsonResponse({"success": False, "error": f"Maximum deposit amount is {int(max_local):,} {local_currency}."}, status=400)
     except (ValueError, InvalidOperation):
         return JsonResponse({"success": False, "error": "Invalid amount specified."}, status=400)
 
-    tzs_per_kes = getattr(settings, "MOBILETZ_TZS_PER_KES", Decimal("20"))
-    if tzs_per_kes <= 0:
-        tzs_per_kes = Decimal("20")
-    amount_kes = (amount_tzs / tzs_per_kes).quantize(Decimal("0.01"))
+    amount_kes = (amount_local / rate).quantize(Decimal("0.01"))
     if amount_kes <= 0:
         return JsonResponse({"success": False, "error": "Deposit amount is too small to credit wallet."}, status=400)
 
@@ -242,15 +345,7 @@ def initiate_tz_deposit_view(request):
     )
 
     timestamp = timezone.now().strftime("%Y%m%d%H%M%S")
-    reference = f"DEP-TZ-{timestamp}-{request.user.id}-{secrets.token_hex(2).upper()}"
-
-    try:
-        provider = get_payment_provider("mobiletz")
-        if not isinstance(provider, MobileTzProvider):
-            raise PaymentProviderError("Configured 'mobiletz' provider is invalid.")
-    except Exception as exc:
-        logger.error("Failed to resolve mobiletz payment provider: %s", exc)
-        return JsonResponse({"success": False, "error": f"Payment gateway configuration error: {exc}"}, status=500)
+    reference = f"DEP-{country}-{timestamp}-{request.user.id}-{secrets.token_hex(2).upper()}"
 
     ledger = PaymentLedger.objects.create(
         user=request.user,
@@ -263,16 +358,20 @@ def initiate_tz_deposit_view(request):
         currency="KES",
         status=PaymentLedger.Status.PENDING,
         raw_request={
+            "country": country,
             "providerCode": provider_code,
             "phone": clean_phone,
-            "amount_tzs": str(amount_tzs),
+            "amount_local": str(amount_local),
+            "local_currency": local_currency,
             "amount_kes": str(amount_kes),
         },
         metadata={
+            "country": country,
             "provider_code": provider_code,
-            "amount_tzs": str(amount_tzs),
-            "currency_tzs": "TZS",
-            "tzs_per_kes": str(tzs_per_kes),
+            "amount_local": str(amount_local),
+            "amount_tzs": str(amount_local) if country == "TZ" else None,
+            "local_currency": local_currency,
+            "rate_per_kes": str(rate),
         },
     )
 
@@ -292,8 +391,9 @@ def initiate_tz_deposit_view(request):
             amount_kes=int(amount_kes),
             amount_usd=Decimal("0.00"),
             callback_url=callback_url,
+            country=country,
             provider_code=provider_code,
-            amount_tzs=int(amount_tzs) if amount_tzs == int(amount_tzs) else float(amount_tzs),
+            amount_tzs=int(amount_local) if amount_local == int(amount_local) else float(amount_local),
             description=f"Deposit {reference}",
         )
 
@@ -305,23 +405,27 @@ def initiate_tz_deposit_view(request):
         return JsonResponse({
             "success": True,
             "reference": reference,
+            "country": country,
+            "currency": local_currency,
             "provider": provider.name,
             "provider_code": provider_code,
             "provider_reference": result.provider_reference,
-            "amount_tzs": float(amount_tzs),
+            "amount_local": float(amount_local),
+            "amount_tzs": float(amount_local),
             "amount_kes": float(amount_kes),
-            "message": result.message or f"Payment request sent to {clean_phone} ({provider_code}). Confirm on your phone.",
+            "rate_per_kes": float(rate),
+            "message": result.message or f"Payment request sent to {clean_phone}. Confirm on your phone.",
         })
 
     except PaymentProviderError as exc:
-        logger.warning("Tanzania payment initiation rejected for ref %s: %s", reference, exc)
+        logger.warning("%s payment initiation rejected for ref %s: %s", country_name, reference, exc)
         ledger.mark_as_failed(reason=str(exc), raw_response=getattr(exc, "payload", {}))
         return JsonResponse({"success": False, "error": str(exc)}, status=400)
 
     except Exception as exc:
-        logger.error("Unexpected error initiating Tanzania deposit for ref %s: %s", reference, exc, exc_info=True)
+        logger.error("Unexpected error initiating %s deposit for ref %s: %s", country_name, reference, exc, exc_info=True)
         ledger.mark_as_failed(reason=f"System error: {exc}")
-        return JsonResponse({"success": False, "error": f"Failed to initiate Tanzania payment: {exc}"}, status=500)
+        return JsonResponse({"success": False, "error": f"Failed to initiate {country_name} payment: {exc}"}, status=500)
 
 
 def _perform_direct_status_check(ledger: PaymentLedger) -> JsonResponse:
@@ -574,18 +678,24 @@ def payment_webhook_view(request, provider_name: str):
 @require_POST
 def initiate_withdrawal_fee_view(request):
     """
-    Initiates the 10% M-Pesa STK push withdrawal fee payment prior to processing a withdrawal.
+    Initiates the 10% withdrawal fee payment prior to processing a withdrawal.
+    Supports Kenya ('KE', active Kenya provider) and Global ('TZ'/'UG', ACTIVE_MOBILE_TZ).
     """
     try:
         body = json.loads(request.body)
     except Exception:
         return JsonResponse({"success": False, "error": "Invalid request format. JSON expected."}, status=400)
 
+    country = str(body.get("country") or "KE").strip().upper()
+    if country not in ("KE", "TZ", "UG"):
+        return JsonResponse({"success": False, "error": f"Unsupported country '{country}'."}, status=400)
+
+    raw_provider_code = str(body.get("providerCode") or body.get("provider_code") or "").strip()
     raw_phone = str(body.get("phone", "")).strip()
     raw_amount = body.get("amount")
 
     if not raw_phone:
-        return JsonResponse({"success": False, "error": "Please enter your M-Pesa phone number."}, status=400)
+        return JsonResponse({"success": False, "error": "Please enter your mobile money phone number."}, status=400)
 
     if not raw_amount:
         return JsonResponse({"success": False, "error": "Please specify a withdrawal amount."}, status=400)
@@ -611,9 +721,31 @@ def initiate_withdrawal_fee_view(request):
     except (ValueError, InvalidOperation):
         return JsonResponse({"success": False, "error": "Invalid amount specified."}, status=400)
 
-    clean_phone = _normalize_kenyan_phone(raw_phone)
-    if len(clean_phone) != 12 or not clean_phone.startswith("254"):
-        return JsonResponse({"success": False, "error": "Please provide a valid Kenyan phone number (e.g. 07XXXXXXXX or 01XXXXXXXX)."}, status=400)
+    try:
+        provider = get_payment_provider() if country == "KE" else get_tz_payment_provider()
+    except Exception as exc:
+        logger.error("Failed to resolve payment provider for withdrawal fee: %s", exc)
+        return JsonResponse({"success": False, "error": f"Payment gateway configuration error: {exc}"}, status=500)
+
+    provider_code = ""
+    if country == "KE":
+        clean_phone = _normalize_kenyan_phone(raw_phone)
+        if len(clean_phone) != 12 or not clean_phone.startswith("254"):
+            return JsonResponse({"success": False, "error": "Please provide a valid Kenyan phone number (e.g. 07XXXXXXXX or 01XXXXXXXX)."}, status=400)
+    else:
+        validate_code_fn = getattr(provider, "validate_provider_code", None)
+        if callable(validate_code_fn):
+            try:
+                provider_code = validate_code_fn(raw_provider_code)
+            except PaymentProviderError as exc:
+                return JsonResponse({"success": False, "error": str(exc)}, status=400)
+        else:
+            provider_code = raw_provider_code.upper()
+
+        try:
+            clean_phone = _normalize_ea_phone(provider, raw_phone, country)
+        except PaymentProviderError as exc:
+            return JsonResponse({"success": False, "error": str(exc)}, status=400)
 
     wallet, _ = Wallet.objects.get_or_create(
         user=request.user,
@@ -626,19 +758,20 @@ def initiate_withdrawal_fee_view(request):
             "error": f"Insufficient wallet balance. You have {wallet.available_balance:.2f} KES available to withdraw."
         }, status=400)
 
-    # Calculate 10% withdrawal fee (minimum 1 KES for STK push)
+    # Calculate 10% withdrawal fee (minimum 1 KES)
     fee_amount = (withdrawal_amount * Decimal("0.10")).quantize(Decimal("0.01"))
     stk_amount = max(1, int(fee_amount.to_integral_value(rounding="ROUND_HALF_UP")))
     fee_amount_dec = Decimal(str(stk_amount)).quantize(Decimal("0.01"))
 
-    timestamp = timezone.now().strftime("%Y%m%d%H%M%S")
-    reference = f"WFEE-{timestamp}-{request.user.id}"
+    local_currency = "KES"
+    fee_local = stk_amount
+    if country != "KE":
+        local_currency = EA_DEPOSIT_COUNTRIES[country]["currency"]
+        rate = _get_ea_country_rate(country)
+        fee_local = max(1, int((fee_amount_dec * rate).to_integral_value(rounding=ROUND_CEILING)))
 
-    try:
-        provider = get_payment_provider()
-    except Exception as exc:
-        logger.error("Failed to resolve payment provider for withdrawal fee: %s", exc)
-        return JsonResponse({"success": False, "error": f"Payment gateway configuration error: {exc}"}, status=500)
+    timestamp = timezone.now().strftime("%Y%m%d%H%M%S")
+    reference = f"WFEE-{timestamp}-{request.user.id}" + (f"-{secrets.token_hex(2).upper()}" if country != "KE" else "")
 
     ledger = PaymentLedger.objects.create(
         user=request.user,
@@ -651,11 +784,23 @@ def initiate_withdrawal_fee_view(request):
         currency="KES",
         status=PaymentLedger.Status.PENDING,
         description=f"10% Withdrawal Fee ({fee_amount_dec:.2f} KES) for {withdrawal_amount:.2f} KES withdrawal",
-        raw_request={"phone": clean_phone, "withdrawal_amount": str(withdrawal_amount), "fee_amount": str(fee_amount_dec)},
-        metadata={
-            "purpose": "WITHDRAWAL_FEE",
+        raw_request={
+            "country": country,
+            "providerCode": provider_code,
+            "phone": clean_phone,
             "withdrawal_amount": str(withdrawal_amount),
             "fee_amount": str(fee_amount_dec),
+            "fee_local": fee_local,
+            "local_currency": local_currency,
+        },
+        metadata={
+            "purpose": "WITHDRAWAL_FEE",
+            "country": country,
+            "provider_code": provider_code,
+            "withdrawal_amount": str(withdrawal_amount),
+            "fee_amount": str(fee_amount_dec),
+            "fee_local": fee_local,
+            "local_currency": local_currency,
             "fee_used": False,
         },
     )
@@ -670,13 +815,28 @@ def initiate_withdrawal_fee_view(request):
         callback_url = ""
 
     try:
-        result = provider.initiate_deposit(
-            reference=reference,
-            phone=clean_phone,
-            amount_kes=stk_amount,
-            amount_usd=Decimal("0.00"),
-            callback_url=callback_url,
-        )
+        if country == "KE":
+            result = provider.initiate_deposit(
+                reference=reference,
+                phone=clean_phone,
+                amount_kes=stk_amount,
+                amount_usd=Decimal("0.00"),
+                callback_url=callback_url,
+            )
+            msg = f"STK push for 10% withdrawal fee ({fee_amount_dec:,.2f} KES) sent to {clean_phone}. Enter your M-Pesa PIN to complete your {withdrawal_amount:,.2f} KES withdrawal."
+        else:
+            result = provider.initiate_deposit(
+                reference=reference,
+                phone=clean_phone,
+                amount_kes=stk_amount,
+                amount_usd=Decimal("0.00"),
+                callback_url=callback_url,
+                country=country,
+                provider_code=provider_code,
+                amount_tzs=fee_local,
+                description=f"Withdrawal Fee {reference}",
+            )
+            msg = f"Payment prompt for 10% withdrawal fee ({fee_local:,} {local_currency}) sent to {clean_phone}. Confirm on your phone to complete your {withdrawal_amount:,.2f} KES withdrawal."
 
         ledger.provider_reference = result.provider_reference
         ledger.raw_response = result.raw_response
@@ -687,12 +847,15 @@ def initiate_withdrawal_fee_view(request):
         return JsonResponse({
             "success": True,
             "reference": reference,
+            "country": country,
+            "local_currency": local_currency,
+            "fee_local": fee_local,
             "fee_amount": float(fee_amount_dec),
             "withdrawal_amount": float(withdrawal_amount),
             "phone": clean_phone,
             "provider": provider.name,
             "provider_reference": result.provider_reference,
-            "message": f"STK push for 10% withdrawal fee ({fee_amount_dec:,.2f} KES) sent to {clean_phone}. Enter your M-Pesa PIN to complete your {withdrawal_amount:,.2f} KES withdrawal.",
+            "message": msg,
         })
 
     except PaymentProviderError as exc:
@@ -718,12 +881,16 @@ def initiate_withdrawal_view(request):
     except Exception:
         return JsonResponse({"success": False, "error": "Invalid request format. JSON expected."}, status=400)
 
+    country = str(body.get("country") or "KE").strip().upper()
+    if country not in ("KE", "TZ", "UG"):
+        return JsonResponse({"success": False, "error": f"Unsupported country '{country}'."}, status=400)
+
     raw_phone = str(body.get("phone", "")).strip()
     raw_amount = body.get("amount")
     fee_reference = str(body.get("fee_reference", "")).strip()
 
     if not raw_phone:
-        return JsonResponse({"success": False, "error": "Please enter your M-Pesa phone number for withdrawal."}, status=400)
+        return JsonResponse({"success": False, "error": "Please enter your mobile money phone number for withdrawal."}, status=400)
 
     if not raw_amount:
         return JsonResponse({"success": False, "error": "Please specify a withdrawal amount."}, status=400)
@@ -749,9 +916,16 @@ def initiate_withdrawal_view(request):
     except (ValueError, InvalidOperation):
         return JsonResponse({"success": False, "error": "Invalid amount specified."}, status=400)
 
-    clean_phone = _normalize_kenyan_phone(raw_phone)
-    if len(clean_phone) != 12 or not clean_phone.startswith("254"):
-        return JsonResponse({"success": False, "error": "Please provide a valid Kenyan phone number (e.g. 07XXXXXXXX or 01XXXXXXXX)."}, status=400)
+    if country == "KE":
+        clean_phone = _normalize_kenyan_phone(raw_phone)
+        if len(clean_phone) != 12 or not clean_phone.startswith("254"):
+            return JsonResponse({"success": False, "error": "Please provide a valid Kenyan phone number (e.g. 07XXXXXXXX or 01XXXXXXXX)."}, status=400)
+    else:
+        try:
+            tz_provider = get_tz_payment_provider()
+            clean_phone = _normalize_ea_phone(tz_provider, raw_phone, country)
+        except PaymentProviderError as exc:
+            return JsonResponse({"success": False, "error": str(exc)}, status=400)
 
     is_marketer = bool(getattr(request.user, "is_marketer", False))
     required_fee = Decimal(str(max(1, int((amount * Decimal("0.10")).to_integral_value(rounding="ROUND_HALF_UP"))))).quantize(Decimal("0.01"))
