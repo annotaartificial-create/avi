@@ -475,3 +475,36 @@ TypeError: MobileTzProvider.initiate_deposit() got an unexpected keyword argumen
 2026-12-15 15:44:14,209 | INFO     | payment.views | Processed withdrawal for ugplayer (marketer=False): ref=WTH-20261215124414-1, status=PENDING, amount=1000.00, phone=256772123456
 2026-12-15 15:44:16,900 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
 2026-12-15 15:44:16,907 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=UG, phone=256772123456, amount=5600, ref=DEP-UG-20261215124416-1-61EE, account_id=14
+2026-12-15 16:15:36,877 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=TZ, phone=255712345678, amount=10000, ref=DEP-TZ-9001, account_id=14
+2026-12-15 16:15:36,895 | WARNING  | payment.providers.infinexpay | InfinexPay webhook signature mismatch.
+2026-12-15 16:15:36,896 | INFO     | payment.providers.infinexpay | InfinexPay status response [200] for gw_1042: <MagicMock name='post().text.__getitem__()' id='2540844820064'>
+2026-12-15 16:15:36,897 | INFO     | payment.providers.lipalink | LipaLink initiate_deposit: phone=254712345678, amount=100, ref=DEP-20261029125500-1, business_id=12
+2026-12-15 16:15:36,898 | WARNING  | payment.providers.lipalink | LipaLink webhook signature mismatch. Computed: 8ed575adb84e59977d5633fca3d25969362a9da6a27c50cd0d7e04d95793765d, Received: tampered_signature_hex
+2026-12-15 16:15:36,903 | INFO     | payment.providers.mobiletz | MobileTz initiate_deposit: providerCode=AIRTEL, phone=255712345678, amount_tzs=1000, ref=DEP-TZ-1001
+2026-12-15 16:15:36,904 | INFO     | payment.providers.mobiletz | MobileTz status response [200] for GDTZ-EXAMPLE-REFERENCE: <MagicMock name='get().text.__getitem__()' id='2540844820064'>
+2026-12-15 16:15:36,905 | INFO     | payment.providers.mobiletz | MobileTz status response [200] for GDTZ-EXAMPLE-REFERENCE: <MagicMock name='get().text.__getitem__()' id='2540844820064'>
+2026-12-15 16:15:37,676 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
+2026-12-15 16:15:38,481 | INFO     | payment.providers.mobiletz | MobileTz initiate_deposit: providerCode=VODACOM, phone=255712345678, amount_tzs=2000, ref=DEP-TZ-20261215131538-1-CFD5
+2026-12-15 16:15:39,263 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=UG, phone=256772123456, amount=2800, ref=WFEE-20261215131539-1-E070, account_id=14
+2026-12-15 16:15:39,269 | INFO     | payment.views | Processed withdrawal for ugplayer (marketer=False): ref=WTH-20261215131539-1, status=PENDING, amount=1000.00, phone=256772123456
+2026-12-15 16:15:40,049 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
+2026-12-15 16:15:40,053 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=UG, phone=256772123456, amount=5600, ref=DEP-UG-20261215131540-1-4E83, account_id=14
+2026-12-15 16:15:40,847 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=UG, phone=256772123456, amount=1400, ref=WFEE-20261215131540-1-93CD, account_id=14
+2026-12-15 16:26:31,913 | INFO     | payment.providers.lipalink | LipaLink initiate_deposit: phone=254712345678, amount=100, ref=WFEE-20261215132631-, business_id=12
+2026-12-15 16:26:33,620 | INFO     | payment.views | Processed withdrawal for earnuser (marketer=False): ref=WTH-20261215132633-1, status=PENDING, amount=1000.00, phone=254712345678
+2026-12-15 16:26:34,807 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=UG, phone=256772123456, amount=2800, ref=WFEE-20261215132634-1-7587, account_id=14
+2026-12-15 16:26:34,816 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=TZ, phone=255712345678, amount=10000, ref=DEP-TZ-9001, account_id=14
+2026-12-15 16:26:34,816 | WARNING  | payment.providers.infinexpay | InfinexPay webhook signature mismatch.
+2026-12-15 16:26:35,064 | INFO     | payment.providers.infinexpay | InfinexPay status response [200] for gw_1042: <MagicMock name='post().text.__getitem__()' id='2511531501824'>
+2026-12-15 16:26:35,067 | INFO     | payment.providers.lipalink | LipaLink initiate_deposit: phone=254712345678, amount=100, ref=DEP-20261029125500-1, business_id=12
+2026-12-15 16:26:35,068 | WARNING  | payment.providers.lipalink | LipaLink webhook signature mismatch. Computed: 8ed575adb84e59977d5633fca3d25969362a9da6a27c50cd0d7e04d95793765d, Received: tampered_signature_hex
+2026-12-15 16:26:35,072 | INFO     | payment.providers.mobiletz | MobileTz initiate_deposit: providerCode=AIRTEL, phone=255712345678, amount_tzs=1000, ref=DEP-TZ-1001
+2026-12-15 16:26:35,074 | INFO     | payment.providers.mobiletz | MobileTz status response [200] for GDTZ-EXAMPLE-REFERENCE: <MagicMock name='get().text.__getitem__()' id='2511533343472'>
+2026-12-15 16:26:35,075 | INFO     | payment.providers.mobiletz | MobileTz status response [200] for GDTZ-EXAMPLE-REFERENCE: <MagicMock name='get().text.__getitem__()' id='2511533343472'>
+2026-12-15 16:26:37,232 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
+2026-12-15 16:26:37,971 | INFO     | payment.providers.mobiletz | MobileTz initiate_deposit: providerCode=VODACOM, phone=255712345678, amount_tzs=2000, ref=DEP-TZ-20261215132637-1-F456
+2026-12-15 16:26:38,914 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=UG, phone=256772123456, amount=2800, ref=WFEE-20261215132638-1-E462, account_id=14
+2026-12-15 16:26:38,919 | INFO     | payment.views | Processed withdrawal for ugplayer (marketer=False): ref=WTH-20261215132638-1, status=PENDING, amount=1000.00, phone=256772123456
+2026-12-15 16:26:39,834 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
+2026-12-15 16:26:39,837 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=UG, phone=256772123456, amount=5600, ref=DEP-UG-20261215132639-1-7950, account_id=14
+2026-12-15 16:26:40,689 | INFO     | payment.providers.infinexpay | InfinexPay initiate_deposit: country=UG, phone=256772123456, amount=1400, ref=WFEE-20261215132640-1-1FC4, account_id=14

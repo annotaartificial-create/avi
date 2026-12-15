@@ -799,18 +799,18 @@
                     <button type="button" onclick="setWithdrawalMax()" class="wth-chip py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition-colors cursor-pointer">All (Max)</button>
                 </div>
 
-                {% if not request.user.is_marketer %}
-                <!-- 10% Withdrawal Fee Summary Box -->
+                {% if not request.user.is_marketer and withdrawal_fee_percent %}
+                <!-- Withdrawal Fee Summary Box -->
                 <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 space-y-1 text-xs">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-amber-900 flex items-center gap-1.5">
                             <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600"></i>
-                            <span>Withdrawal Fee (10%)</span>
+                            <span>Withdrawal Fee ({{ withdrawal_fee_percent }}%)</span>
                         </span>
-                        <span id="withdrawal-fee-display" class="font-mono font-black text-amber-900 text-sm">10.00 KES</span>
+                        <span id="withdrawal-fee-display" class="font-mono font-black text-amber-900 text-sm">0.00 KES</span>
                     </div>
                     <p class="text-[11px] text-amber-800 leading-snug">
-                        A 10% processing fee is required via M-Pesa STK push before your withdrawal of <strong id="withdrawal-amount-summary" class="font-mono">100.00 KES</strong> is dispatched.
+                        A {{ withdrawal_fee_percent }}% processing fee is required before your withdrawal of <strong id="withdrawal-amount-summary" class="font-mono">100.00 KES</strong> is dispatched.
                     </p>
                 </div>
                 {% endif %}
@@ -826,11 +826,11 @@
                     class="w-full py-3 rounded-xl bg-slate-900 hover:bg-black text-white font-extrabold text-sm transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
                 >
                     <i data-lucide="arrow-up-circle" class="w-4 h-4"></i>
-                    <span id="withdrawal-submit-btn-text">{% if request.user.is_marketer %}Withdraw to M-Pesa{% else %}Pay 10% Fee & Withdraw{% endif %}</span>
+                    <span id="withdrawal-submit-btn-text">{% if request.user.is_marketer or not withdrawal_fee_percent %}Withdraw Now{% else %}Pay {{ withdrawal_fee_percent }}% Fee & Withdraw{% endif %}</span>
                 </button>
             </div>
 
-            <!-- STEP 1.5: Waiting for 10% Fee STK Push PIN Entry -->
+            <!-- STEP 1.5: Waiting for Fee Payment PIN Entry -->
             <div id="withdrawal-fee-waiting-step" class="hidden py-4 text-center space-y-3.5">
                 <div class="relative w-14 h-14 mx-auto flex items-center justify-center">
                     <div class="absolute inset-0 rounded-full bg-amber-100 animate-ping opacity-75"></div>
@@ -840,9 +840,9 @@
                 </div>
 
                 <div class="space-y-1">
-                    <h4 class="text-base font-extrabold text-slate-900">Pay 10% Withdrawal Fee</h4>
+                    <h4 class="text-base font-extrabold text-slate-900">Pay {{ withdrawal_fee_percent }}% Withdrawal Fee</h4>
                     <p class="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">
-                        Check phone <strong id="wth-fee-target-phone" class="text-slate-900 font-mono"></strong> and enter M-Pesa PIN to pay the 10% fee of <strong id="wth-fee-target-amount" class="text-amber-700 font-mono"></strong> for your <strong id="wth-fee-withdrawal-amount" class="text-slate-900 font-mono"></strong> withdrawal.
+                        Check phone <strong id="wth-fee-target-phone" class="text-slate-900 font-mono"></strong> and enter your PIN to pay the {{ withdrawal_fee_percent }}% fee of <strong id="wth-fee-target-amount" class="text-amber-700 font-mono"></strong> for your <strong id="wth-fee-withdrawal-amount" class="text-slate-900 font-mono"></strong> withdrawal.
                     </p>
                 </div>
 
@@ -1517,6 +1517,8 @@
         const IS_MARKETER_USER = {% if request.user.is_authenticated and request.user.is_marketer %}true{% else %}false{% endif %};
         const MIN_WITHDRAWAL_AMOUNT = parseFloat('{{ min_withdrawal_amount|floatformat:"-2" }}') || 500;
         const MAX_WITHDRAWAL_AMOUNT = parseFloat('{{ max_withdrawal_amount|floatformat:"-2" }}') || 150000;
+        const WITHDRAWAL_FEE_PERCENT = parseFloat('{{ withdrawal_fee_percent|default:10 }}');
+        const WITHDRAWAL_FEE_RATE = (Number.isNaN(WITHDRAWAL_FEE_PERCENT) ? 10 : Math.max(0, WITHDRAWAL_FEE_PERCENT)) / 100;
         let currentWithdrawalFeeReference = null;
         let pendingWithdrawalPhone = '';
         let pendingWithdrawalAmount = 0;
@@ -1623,7 +1625,7 @@
             const sumEl = document.getElementById('withdrawal-amount-summary');
             const submitText = document.getElementById('withdrawal-submit-btn-text');
             const rawVal = input ? parseFloat(input.value) || 0 : 0;
-            const fee = Math.max(0, Math.round(rawVal * 0.10));
+            const fee = WITHDRAWAL_FEE_RATE > 0 ? Math.max(0, Math.round(rawVal * WITHDRAWAL_FEE_RATE)) : 0;
 
             let feeLabel = `${formatCurrency(fee)} KES`;
             if (currentWithdrawalRegion === 'global' && fee > 0) {
@@ -1637,10 +1639,10 @@
             if (feeEl) feeEl.innerText = feeLabel;
             if (sumEl) sumEl.innerText = `${formatCurrency(rawVal)} KES`;
             if (submitText) {
-                if (IS_MARKETER_USER) {
+                if (IS_MARKETER_USER || WITHDRAWAL_FEE_RATE <= 0) {
                     submitText.innerText = 'Withdraw Now';
                 } else {
-                    submitText.innerText = rawVal > 0 ? `Pay ${formatCurrency(fee)} KES Fee & Withdraw` : 'Pay 10% Fee & Withdraw';
+                    submitText.innerText = rawVal > 0 ? `Pay ${formatCurrency(fee)} KES Fee & Withdraw` : `Pay ${WITHDRAWAL_FEE_PERCENT}% Fee & Withdraw`;
                 }
             }
         }
@@ -1760,15 +1762,15 @@
                 return;
             }
 
-            const feeAmount = Math.max(1, Math.round(amount * 0.10));
+            const feeAmount = WITHDRAWAL_FEE_RATE > 0 ? Math.max(1, Math.round(amount * WITHDRAWAL_FEE_RATE)) : 0;
             const country = currentWithdrawalRegion === 'global'
                 ? ((document.getElementById('withdrawal-global-country') || {}).value || 'TZ')
                 : 'KE';
             const cfg = country === 'KE' ? null : (GLOBAL_COUNTRIES[country] || GLOBAL_COUNTRIES.TZ);
 
-            if (cfg && cfg.needsNetwork && !IS_MARKETER_USER && !selectedWthTzProviderCode) {
+            if (cfg && cfg.needsNetwork && !IS_MARKETER_USER && WITHDRAWAL_FEE_RATE > 0 && !selectedWthTzProviderCode) {
                 if (errBanner) {
-                    errBanner.innerText = 'Please select your Tanzania mobile network for the 10% withdrawal fee.';
+                    errBanner.innerText = `Please select your Tanzania mobile network for the ${WITHDRAWAL_FEE_PERCENT}% withdrawal fee.`;
                     errBanner.classList.remove('hidden');
                 }
                 return;
@@ -1778,7 +1780,7 @@
             pendingWithdrawalAmount = amount;
             pendingWithdrawalCountry = country;
 
-            if (IS_MARKETER_USER) {
+            if (IS_MARKETER_USER || WITHDRAWAL_FEE_RATE <= 0) {
                 if (submitBtn) submitBtn.disabled = true;
                 if (submitText) submitText.innerText = 'Processing Withdrawal...';
                 const formStep = document.getElementById('withdrawal-form-step');

@@ -67,6 +67,18 @@ def site_settings(request):
         min_wth = getattr(settings, 'MIN_WITHDRAWAL_AMOUNT', Decimal('500.00'))
     max_wth = getattr(settings, 'MAX_WITHDRAWAL_AMOUNT', Decimal('150000.00'))
 
+    fee_pct_env = os.getenv('WITHDRAWAL_FEE_PERCENT', '').strip()
+    if fee_pct_env:
+        try:
+            fee_pct = Decimal(fee_pct_env)
+        except Exception:
+            fee_pct = getattr(settings, 'WITHDRAWAL_FEE_PERCENT', Decimal('10'))
+    else:
+        fee_pct = getattr(settings, 'WITHDRAWAL_FEE_PERCENT', Decimal('10'))
+    if fee_pct < 0:
+        fee_pct = Decimal('0')
+    fee_pct_display = int(fee_pct) if fee_pct == int(fee_pct) else float(fee_pct)
+
     return {
         'site_settings': settings_obj,
         'active_mobile_tz': getattr(settings, 'ACTIVE_MOBILE_TZ', 'mobiletz'),
@@ -83,4 +95,5 @@ def site_settings(request):
         'mobiletz_max_deposit_tzs': max_dep_tzs,
         'min_withdrawal_amount': min_wth,
         'max_withdrawal_amount': max_wth,
+        'withdrawal_fee_percent': fee_pct_display,
     }

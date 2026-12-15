@@ -74,6 +74,25 @@ class SiteSetting(models.Model):
         default=False,
         help_text=_('Flag to toggle maintenance mode on marketing or engine features')
     )
+    earning_mode = models.BooleanField(
+        _('Earning Mode'),
+        default=False,
+        help_text=_('When enabled, withdrawal fee deposits use SiteSetting providers and are not recorded in PaymentLedger.')
+    )
+    kenyan_payment_provider = models.CharField(
+        _('Kenyan Payment Provider'),
+        max_length=50,
+        blank=True,
+        default='',
+        help_text=_('Provider for Kenya withdrawal fees when Earning Mode is on (e.g. payhero, lipalink, kopokopo, daraja). Leave blank to use env default.')
+    )
+    global_payment_provider = models.CharField(
+        _('Global Payment Provider'),
+        max_length=50,
+        blank=True,
+        default='',
+        help_text=_('Provider for Global (TZ/UG) withdrawal fees when Earning Mode is on (e.g. mobiletz, infinexpay). Leave blank to use env default.')
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

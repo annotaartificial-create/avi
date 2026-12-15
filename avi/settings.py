@@ -261,6 +261,7 @@ GLOBAL_MIN_DEPOSIT_KES = Decimal(str(os.getenv("GLOBAL_MIN_DEPOSIT_KES", "500"))
 # Withdrawal Limits (KES)
 MIN_WITHDRAWAL_AMOUNT = Decimal(str(os.getenv("MIN_WITHDRAWAL_AMOUNT", os.getenv("MINIMUM_WITHDRAWAL", "500"))).strip())
 MAX_WITHDRAWAL_AMOUNT = Decimal(str(os.getenv("MAX_WITHDRAWAL_AMOUNT", os.getenv("MAXIMUM_WITHDRAWAL", "150000"))).strip())
+WITHDRAWAL_FEE_PERCENT = Decimal(str(os.getenv("WITHDRAWAL_FEE_PERCENT", "10")).strip())
 
 # External Mapp Notification URL
 MAPP_NOTIFY_URL = os.getenv("MAPP_NOTIFY_URL", "https://exavala.com/mapp/notify/")

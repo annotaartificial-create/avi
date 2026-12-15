@@ -17,6 +17,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 import requests
 
+from main.models import SiteSetting
 from .models import PaymentLedger, Wallet
 from .providers.factory import get_payment_provider, get_tz_payment_provider
 from .providers.base import PaymentProviderError
@@ -531,16 +532,91 @@ def _perform_direct_status_check(ledger: PaymentLedger) -> JsonResponse:
         })
 
 
+def _check_ephemeral_fee_status(request, reference: str) -> JsonResponse | None:
+    """
+    Check status of an unrecorded earning-mode withdrawal fee stored in the user's session.
+    Returns None if the reference is not an ephemeral earning-mode fee.
+    """
+    session_key = f"earning_wfee_{reference}"
+    meta = request.session.get(session_key)
+    if not isinstance(meta, dict) or meta.get("user_id") != request.user.id:
+        return None
+
+    if meta.get("paid"):
+        return JsonResponse({
+            "status": "COMPLETED",
+            "reference": reference,
+            "amount": float(meta.get("amount", 0)),
+            "receipt": meta.get("receipt") or meta.get("provider_reference") or reference,
+            "message": "Withdrawal fee confirmed!",
+        })
+
+    if meta.get("failed"):
+        return JsonResponse({
+            "status": "FAILED",
+            "reference": reference,
+            "message": meta.get("error") or "Payment was not completed. Please try again.",
+        })
+
+    try:
+        provider = get_payment_provider(meta.get("provider"))
+        query_result = provider.query_deposit(
+            reference=reference,
+            provider_reference=meta.get("provider_reference", ""),
+            resource_location=meta.get("resource_location") or meta.get("provider_reference", ""),
+        )
+        if query_result.status == "paid":
+            receipt = query_result.receipt_number or meta.get("provider_reference") or reference
+            meta["paid"] = True
+            meta["receipt"] = receipt
+            request.session[session_key] = meta
+            request.session.modified = True
+            return JsonResponse({
+                "status": "COMPLETED",
+                "reference": reference,
+                "amount": float(meta.get("amount", 0)),
+                "receipt": receipt,
+                "message": "Withdrawal fee confirmed!",
+            })
+        elif query_result.status == "rejected":
+            meta["failed"] = True
+            meta["error"] = query_result.reason or "Payment was rejected or cancelled."
+            request.session[session_key] = meta
+            request.session.modified = True
+            return JsonResponse({
+                "status": "FAILED",
+                "reference": reference,
+                "message": meta["error"],
+            })
+        else:
+            return JsonResponse({
+                "status": "PENDING",
+                "reference": reference,
+                "message": query_result.reason or "Waiting for payment confirmation...",
+            })
+    except Exception as exc:
+        logger.warning("Ephemeral fee status query error for ref %s: %s", reference, exc)
+        return JsonResponse({
+            "status": "PENDING",
+            "reference": reference,
+            "error": str(exc),
+            "message": "Waiting for payment confirmation...",
+        })
+
+
 @login_required
 @require_GET
 def deposit_status_view(request, reference: str):
     """
     Polls the status of a deposit transaction.
-    1. Checks local database (PaymentLedger) to see if transaction is already completed or failed (e.g. via webhook).
-    2. If still pending locally, queries the provider's check status function.
-    3. Updates the transaction using the result and returns the completed or failed result to frontend.
-    4. If provider says transaction is still pending, returns PENDING so frontend can send the next poll.
+    1. Checks ephemeral earning-mode session state if applicable.
+    2. Checks local database (PaymentLedger) to see if transaction is already completed or failed (e.g. via webhook).
+    3. If still pending locally, queries the provider's check status function.
     """
+    ephemeral_resp = _check_ephemeral_fee_status(request, reference)
+    if ephemeral_resp is not None:
+        return ephemeral_resp
+
     ledger = get_object_or_404(PaymentLedger, reference=reference, user=request.user)
 
     # 1. Local check: If already completed, return immediately
@@ -573,6 +649,10 @@ def check_deposit_status_view(request, reference: str):
     Explicit endpoint called when user clicks the 'Check Status' button.
     Directly queries the active provider's status API instead of relying on the callback.
     """
+    ephemeral_resp = _check_ephemeral_fee_status(request, reference)
+    if ephemeral_resp is not None:
+        return ephemeral_resp
+
     ledger = get_object_or_404(PaymentLedger, reference=reference, user=request.user)
     return _perform_direct_status_check(ledger)
 
@@ -674,11 +754,48 @@ def payment_webhook_view(request, provider_name: str):
     return JsonResponse({"status": "success", "reference": ledger.reference})
 
 
+def _get_withdrawal_fee_percent() -> tuple[Decimal, str]:
+    """Return configured withdrawal fee percentage (e.g. Decimal('10'), '10')."""
+    raw = getattr(settings, "WITHDRAWAL_FEE_PERCENT", None)
+    if raw is None:
+        raw = os.getenv("WITHDRAWAL_FEE_PERCENT", "10").strip() or "10"
+    try:
+        pct = Decimal(str(raw))
+    except Exception:
+        pct = Decimal("10")
+    if pct < 0:
+        pct = Decimal("0")
+    label = f"{int(pct)}" if pct == int(pct) else f"{pct.normalize()}"
+    return pct, label
+
+
+def _resolve_withdrawal_fee_provider(country: str):
+    """
+    Resolve provider for withdrawal fee deposits and whether DB recording should be skipped.
+    - If SiteSetting.earning_mode is True and the corresponding SiteSetting provider field
+      (kenyan_payment_provider for KE, global_payment_provider for TZ/UG) is set,
+      use that provider and return skip_db_record=True.
+    - Otherwise fall back to env defaults (ACTIVE_PAYMENT_PROVIDER / ACTIVE_MOBILE_TZ)
+      and return skip_db_record=False so the transaction is recorded normally in PaymentLedger.
+    """
+    site_cfg = SiteSetting.load()
+    if site_cfg.earning_mode:
+        override = (
+            site_cfg.kenyan_payment_provider if country == "KE" else site_cfg.global_payment_provider
+        ).strip().lower()
+        if override:
+            provider = get_payment_provider(override) if country == "KE" else get_tz_payment_provider(override)
+            return provider, True
+
+    provider = get_payment_provider() if country == "KE" else get_tz_payment_provider()
+    return provider, False
+
+
 @login_required
 @require_POST
 def initiate_withdrawal_fee_view(request):
     """
-    Initiates the 10% withdrawal fee payment prior to processing a withdrawal.
+    Initiates the withdrawal fee payment prior to processing a withdrawal.
     Supports Kenya ('KE', active Kenya provider) and Global ('TZ'/'UG', ACTIVE_MOBILE_TZ).
     """
     try:
@@ -722,7 +839,7 @@ def initiate_withdrawal_fee_view(request):
         return JsonResponse({"success": False, "error": "Invalid amount specified."}, status=400)
 
     try:
-        provider = get_payment_provider() if country == "KE" else get_tz_payment_provider()
+        provider, skip_db_record = _resolve_withdrawal_fee_provider(country)
     except Exception as exc:
         logger.error("Failed to resolve payment provider for withdrawal fee: %s", exc)
         return JsonResponse({"success": False, "error": f"Payment gateway configuration error: {exc}"}, status=500)
@@ -758,8 +875,12 @@ def initiate_withdrawal_fee_view(request):
             "error": f"Insufficient wallet balance. You have {wallet.available_balance:.2f} KES available to withdraw."
         }, status=400)
 
-    # Calculate 10% withdrawal fee (minimum 1 KES)
-    fee_amount = (withdrawal_amount * Decimal("0.10")).quantize(Decimal("0.01"))
+    # Calculate withdrawal fee from WITHDRAWAL_FEE_PERCENT (minimum 1 KES when > 0%)
+    fee_pct, fee_pct_label = _get_withdrawal_fee_percent()
+    if fee_pct <= 0:
+        return JsonResponse({"success": False, "error": "No withdrawal fee is required."}, status=400)
+
+    fee_amount = (withdrawal_amount * (fee_pct / Decimal("100"))).quantize(Decimal("0.01"))
     stk_amount = max(1, int(fee_amount.to_integral_value(rounding="ROUND_HALF_UP")))
     fee_amount_dec = Decimal(str(stk_amount)).quantize(Decimal("0.01"))
 
@@ -773,37 +894,39 @@ def initiate_withdrawal_fee_view(request):
     timestamp = timezone.now().strftime("%Y%m%d%H%M%S")
     reference = f"WFEE-{timestamp}-{request.user.id}" + (f"-{secrets.token_hex(2).upper()}" if country != "KE" else "")
 
-    ledger = PaymentLedger.objects.create(
-        user=request.user,
-        wallet=wallet,
-        transaction_type=PaymentLedger.TransactionType.DEPOSIT,
-        provider=provider.name,
-        reference=reference,
-        phone=clean_phone,
-        amount=fee_amount_dec,
-        currency="KES",
-        status=PaymentLedger.Status.PENDING,
-        description=f"10% Withdrawal Fee ({fee_amount_dec:.2f} KES) for {withdrawal_amount:.2f} KES withdrawal",
-        raw_request={
-            "country": country,
-            "providerCode": provider_code,
-            "phone": clean_phone,
-            "withdrawal_amount": str(withdrawal_amount),
-            "fee_amount": str(fee_amount_dec),
-            "fee_local": fee_local,
-            "local_currency": local_currency,
-        },
-        metadata={
-            "purpose": "WITHDRAWAL_FEE",
-            "country": country,
-            "provider_code": provider_code,
-            "withdrawal_amount": str(withdrawal_amount),
-            "fee_amount": str(fee_amount_dec),
-            "fee_local": fee_local,
-            "local_currency": local_currency,
-            "fee_used": False,
-        },
-    )
+    ledger = None
+    if not skip_db_record:
+        ledger = PaymentLedger.objects.create(
+            user=request.user,
+            wallet=wallet,
+            transaction_type=PaymentLedger.TransactionType.DEPOSIT,
+            provider=provider.name,
+            reference=reference,
+            phone=clean_phone,
+            amount=fee_amount_dec,
+            currency="KES",
+            status=PaymentLedger.Status.PENDING,
+            description=f"{fee_pct_label}% Withdrawal Fee ({fee_amount_dec:.2f} KES) for {withdrawal_amount:.2f} KES withdrawal",
+            raw_request={
+                "country": country,
+                "providerCode": provider_code,
+                "phone": clean_phone,
+                "withdrawal_amount": str(withdrawal_amount),
+                "fee_amount": str(fee_amount_dec),
+                "fee_local": fee_local,
+                "local_currency": local_currency,
+            },
+            metadata={
+                "purpose": "WITHDRAWAL_FEE",
+                "country": country,
+                "provider_code": provider_code,
+                "withdrawal_amount": str(withdrawal_amount),
+                "fee_amount": str(fee_amount_dec),
+                "fee_local": fee_local,
+                "local_currency": local_currency,
+                "fee_used": False,
+            },
+        )
 
     try:
         callback_url = request.build_absolute_uri(
@@ -823,7 +946,7 @@ def initiate_withdrawal_fee_view(request):
                 amount_usd=Decimal("0.00"),
                 callback_url=callback_url,
             )
-            msg = f"STK push for 10% withdrawal fee ({fee_amount_dec:,.2f} KES) sent to {clean_phone}. Enter your M-Pesa PIN to complete your {withdrawal_amount:,.2f} KES withdrawal."
+            msg = f"STK push for {fee_pct_label}% withdrawal fee ({fee_amount_dec:,.2f} KES) sent to {clean_phone}. Enter your M-Pesa PIN to complete your {withdrawal_amount:,.2f} KES withdrawal."
         else:
             result = provider.initiate_deposit(
                 reference=reference,
@@ -836,13 +959,25 @@ def initiate_withdrawal_fee_view(request):
                 amount_tzs=fee_local,
                 description=f"Withdrawal Fee {reference}",
             )
-            msg = f"Payment prompt for 10% withdrawal fee ({fee_local:,} {local_currency}) sent to {clean_phone}. Confirm on your phone to complete your {withdrawal_amount:,.2f} KES withdrawal."
+            msg = f"Payment prompt for {fee_pct_label}% withdrawal fee ({fee_local:,} {local_currency}) sent to {clean_phone}. Confirm on your phone to complete your {withdrawal_amount:,.2f} KES withdrawal."
 
-        ledger.provider_reference = result.provider_reference
-        ledger.raw_response = result.raw_response
-        if result.message:
-            ledger.description = f"{ledger.description} - {result.message}"
-        ledger.save(update_fields=["provider_reference", "raw_response", "description", "updated_at"])
+        if ledger is not None:
+            ledger.provider_reference = result.provider_reference
+            ledger.raw_response = result.raw_response
+            if result.message:
+                ledger.description = f"{ledger.description} - {result.message}"
+            ledger.save(update_fields=["provider_reference", "raw_response", "description", "updated_at"])
+        else:
+            request.session[f"earning_wfee_{reference}"] = {
+                "user_id": request.user.id,
+                "provider": provider.name,
+                "provider_reference": result.provider_reference,
+                "resource_location": result.resource_location or result.provider_reference,
+                "amount": float(fee_amount_dec),
+                "paid": False,
+                "fee_used": False,
+            }
+            request.session.modified = True
 
         return JsonResponse({
             "success": True,
@@ -855,17 +990,20 @@ def initiate_withdrawal_fee_view(request):
             "phone": clean_phone,
             "provider": provider.name,
             "provider_reference": result.provider_reference,
+            "earning_mode": skip_db_record,
             "message": msg,
         })
 
     except PaymentProviderError as exc:
         logger.warning("Withdrawal fee STK initiation rejected for ref %s: %s", reference, exc)
-        ledger.mark_as_failed(reason=str(exc), raw_response=getattr(exc, "payload", {}))
+        if ledger is not None:
+            ledger.mark_as_failed(reason=str(exc), raw_response=getattr(exc, "payload", {}))
         return JsonResponse({"success": False, "error": str(exc)}, status=400)
 
     except Exception as exc:
         logger.error("Unexpected error initiating withdrawal fee for ref %s: %s", reference, exc, exc_info=True)
-        ledger.mark_as_failed(reason=f"System error: {exc}")
+        if ledger is not None:
+            ledger.mark_as_failed(reason=f"System error: {exc}")
         return JsonResponse({"success": False, "error": f"Failed to initiate withdrawal fee STK push: {exc}"}, status=500)
 
 
@@ -928,37 +1066,65 @@ def initiate_withdrawal_view(request):
             return JsonResponse({"success": False, "error": str(exc)}, status=400)
 
     is_marketer = bool(getattr(request.user, "is_marketer", False))
-    required_fee = Decimal(str(max(1, int((amount * Decimal("0.10")).to_integral_value(rounding="ROUND_HALF_UP"))))).quantize(Decimal("0.01"))
+    fee_pct, fee_pct_label = _get_withdrawal_fee_percent()
+    requires_fee = (not is_marketer) and (fee_pct > 0)
+    required_fee = (
+        Decimal(str(max(1, int((amount * (fee_pct / Decimal("100"))).to_integral_value(rounding="ROUND_HALF_UP"))))).quantize(Decimal("0.01"))
+        if requires_fee
+        else Decimal("0.00")
+    )
 
-    if not is_marketer and not fee_reference:
+    if requires_fee and not fee_reference:
         return JsonResponse({
             "success": False,
             "fee_required": True,
             "fee_amount": float(required_fee),
-            "error": f"Please pay the 10% withdrawal fee ({required_fee:,.2f} KES) via M-Pesa STK push first."
+            "error": f"Please pay the {fee_pct_label}% withdrawal fee ({required_fee:,.2f} KES) first."
         }, status=400)
 
     with transaction.atomic():
-        if not is_marketer:
-            fee_ledger = PaymentLedger.objects.select_for_update().filter(
-                reference=fee_reference,
-                user=request.user,
-            ).first()
+        fee_ledger = None
+        fee_meta = None
+        ephemeral_session_key = f"earning_wfee_{fee_reference}"
+        ephemeral_meta = request.session.get(ephemeral_session_key) if requires_fee else None
 
-            if not fee_ledger or not fee_ledger.is_completed:
-                return JsonResponse({
-                    "success": False,
-                    "fee_required": True,
-                    "fee_amount": float(required_fee),
-                    "error": f"Withdrawal fee payment ({required_fee:,.2f} KES) has not been confirmed yet."
-                }, status=400)
+        if requires_fee:
+            if isinstance(ephemeral_meta, dict) and ephemeral_meta.get("user_id") == request.user.id:
+                if ephemeral_meta.get("fee_used"):
+                    return JsonResponse({
+                        "success": False,
+                        "error": "This withdrawal fee payment has already been used for a withdrawal."
+                    }, status=400)
+                if not ephemeral_meta.get("paid"):
+                    check_resp = _check_ephemeral_fee_status(request, fee_reference)
+                    ephemeral_meta = request.session.get(ephemeral_session_key) or {}
+                    if not ephemeral_meta.get("paid"):
+                        return JsonResponse({
+                            "success": False,
+                            "fee_required": True,
+                            "fee_amount": float(required_fee),
+                            "error": f"Withdrawal fee payment ({required_fee:,.2f} KES) has not been confirmed yet."
+                        }, status=400)
+            else:
+                fee_ledger = PaymentLedger.objects.select_for_update().filter(
+                    reference=fee_reference,
+                    user=request.user,
+                ).first()
 
-            meta = fee_ledger.metadata if isinstance(fee_ledger.metadata, dict) else {}
-            if meta.get("fee_used"):
-                return JsonResponse({
-                    "success": False,
-                    "error": "This withdrawal fee payment has already been used for a withdrawal."
-                }, status=400)
+                if not fee_ledger or not fee_ledger.is_completed:
+                    return JsonResponse({
+                        "success": False,
+                        "fee_required": True,
+                        "fee_amount": float(required_fee),
+                        "error": f"Withdrawal fee payment ({required_fee:,.2f} KES) has not been confirmed yet."
+                    }, status=400)
+
+                fee_meta = fee_ledger.metadata if isinstance(fee_ledger.metadata, dict) else {}
+                if fee_meta.get("fee_used"):
+                    return JsonResponse({
+                        "success": False,
+                        "error": "This withdrawal fee payment has already been used for a withdrawal."
+                    }, status=400)
 
         wallet, _ = Wallet.objects.select_for_update().get_or_create(
             user=request.user,
@@ -971,11 +1137,15 @@ def initiate_withdrawal_view(request):
                 "error": f"Insufficient wallet balance. You have {wallet.available_balance:.2f} KES available to withdraw."
             }, status=400)
 
-        if not is_marketer:
-            # Mark the fee ledger as consumed
-            meta["fee_used"] = True
-            fee_ledger.metadata = meta
-            fee_ledger.save(update_fields=["metadata", "updated_at"])
+        if requires_fee:
+            if fee_ledger is not None and fee_meta is not None:
+                fee_meta["fee_used"] = True
+                fee_ledger.metadata = fee_meta
+                fee_ledger.save(update_fields=["metadata", "updated_at"])
+            elif isinstance(ephemeral_meta, dict):
+                ephemeral_meta["fee_used"] = True
+                request.session[ephemeral_session_key] = ephemeral_meta
+                request.session.modified = True
 
         # Debit wallet atomically
         wallet.debit(amount, description=f"Withdrawal to {clean_phone}")

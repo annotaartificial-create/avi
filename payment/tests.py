@@ -740,3 +740,159 @@ class UgandaAndSingleSourceLimitsTests(TestCase):
         self.assertTrue(wth_data["success"])
         self.assertEqual(wth_data["phone"], "256772123456")
 
+    @override_settings(
+        ACTIVE_MOBILE_TZ="infinexpay",
+        INFINEXPAY_API_KEY="test_infinex_key",
+        INFINEXPAY_API_SECRET="test_infinex_secret",
+        INFINEXPAY_PAYMENT_ACCOUNT_ID="14",
+        UG_UGX_PER_KES=Decimal("28"),
+        MIN_WITHDRAWAL_AMOUNT=Decimal("500"),
+        WITHDRAWAL_FEE_PERCENT=Decimal("5"),
+    )
+    @patch.dict(os.environ, {"MIN_WITHDRAWAL_AMOUNT": "500"}, clear=False)
+    @patch("payment.providers.infinexpay.requests.post")
+    def test_withdrawal_fee_uses_configured_percentage(self, mock_post):
+        wallet = Wallet.objects.get(user=self.user)
+        wallet.balance = Decimal("2000.00")
+        wallet.save(update_fields=["balance"])
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "success": True,
+            "message": "STK push initiated",
+            "transaction_id": "gw_wfee_5pct",
+        }
+        mock_post.return_value = mock_resp
+
+        fee_resp = self.client.post(
+            "/payment/withdraw/fee/initiate/",
+            data=json.dumps({"country": "UG", "phone": "0772123456", "amount": 1000}),
+            content_type="application/json",
+        )
+        self.assertEqual(fee_resp.status_code, 200)
+        fee_data = fee_resp.json()
+        self.assertEqual(fee_data["fee_amount"], 50.0)
+        self.assertEqual(fee_data["fee_local"], 1400)
+
+
+class EarningModeWithdrawalFeeTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from main.models import SiteSetting
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            email="earn@example.com",
+            password="testpassword123",
+            username="earnuser",
+        )
+        self.wallet, _ = Wallet.objects.get_or_create(user=self.user)
+        self.wallet.balance = Decimal("3000.00")
+        self.wallet.save(update_fields=["balance"])
+        self.client.force_login(self.user)
+        self.site_cfg = SiteSetting.load()
+
+    @override_settings(
+        ACTIVE_PAYMENT_PROVIDER="payhero",
+        LIPALINK_API_KEY="test_ll_key",
+        LIPALINK_BUSINESS_ID="12",
+        MIN_WITHDRAWAL_AMOUNT=Decimal("500"),
+        WITHDRAWAL_FEE_PERCENT=Decimal("10"),
+    )
+    @patch.dict(os.environ, {"MIN_WITHDRAWAL_AMOUNT": "500"}, clear=False)
+    @patch("payment.providers.lipalink.requests.get")
+    @patch("payment.providers.lipalink.requests.post")
+    def test_earning_mode_kenya_uses_sitesetting_provider_and_skips_db_record(self, mock_post, mock_get):
+        self.site_cfg.earning_mode = True
+        self.site_cfg.kenyan_payment_provider = "lipalink"
+        self.site_cfg.save()
+
+        mock_post_resp = MagicMock()
+        mock_post_resp.status_code = 200
+        mock_post_resp.json.return_value = {
+            "success": True,
+            "transaction_id": "PFX_EARN_1",
+            "status": "Pending",
+            "message": "STK push sent",
+        }
+        mock_post.return_value = mock_post_resp
+
+        fee_resp = self.client.post(
+            "/payment/withdraw/fee/initiate/",
+            data=json.dumps({"country": "KE", "phone": "0712345678", "amount": 1000}),
+            content_type="application/json",
+        )
+        self.assertEqual(fee_resp.status_code, 200)
+        fee_data = fee_resp.json()
+        self.assertEqual(fee_data["provider"], "lipalink")
+        self.assertTrue(fee_data["earning_mode"])
+        # Fee deposit must NOT be recorded in PaymentLedger
+        self.assertEqual(PaymentLedger.objects.filter(reference=fee_data["reference"]).count(), 0)
+
+        # Polling status queries lipalink and marks session paid
+        mock_get_resp = MagicMock()
+        mock_get_resp.status_code = 200
+        mock_get_resp.json.return_value = {
+            "success": True,
+            "transaction_id": "PFX_EARN_1",
+            "status": "Success",
+            "mpesa_receipt": "EARNRCPT1",
+        }
+        mock_get.return_value = mock_get_resp
+
+        status_resp = self.client.get(f"/payment/deposit/status/{fee_data['reference']}/")
+        self.assertEqual(status_resp.status_code, 200)
+        self.assertEqual(status_resp.json()["status"], "COMPLETED")
+
+        # Finalize withdrawal succeeds without any fee PaymentLedger row
+        wth_resp = self.client.post(
+            "/payment/withdraw/initiate/",
+            data=json.dumps({
+                "country": "KE",
+                "phone": "0712345678",
+                "amount": 1000,
+                "fee_reference": fee_data["reference"],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(wth_resp.status_code, 200)
+        self.assertTrue(wth_resp.json()["success"])
+        self.assertEqual(PaymentLedger.objects.filter(reference=fee_data["reference"]).count(), 0)
+
+    @override_settings(
+        ACTIVE_MOBILE_TZ="infinexpay",
+        INFINEXPAY_API_KEY="test_infinex_key",
+        INFINEXPAY_API_SECRET="test_infinex_secret",
+        INFINEXPAY_PAYMENT_ACCOUNT_ID="14",
+        UG_UGX_PER_KES=Decimal("28"),
+        MIN_WITHDRAWAL_AMOUNT=Decimal("500"),
+        WITHDRAWAL_FEE_PERCENT=Decimal("10"),
+    )
+    @patch.dict(os.environ, {"MIN_WITHDRAWAL_AMOUNT": "500"}, clear=False)
+    @patch("payment.providers.infinexpay.requests.post")
+    def test_earning_mode_with_blank_sitesetting_provider_falls_back_to_env_and_records_db(self, mock_post):
+        self.site_cfg.earning_mode = True
+        self.site_cfg.global_payment_provider = ""
+        self.site_cfg.save()
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "success": True,
+            "message": "STK push initiated",
+            "transaction_id": "gw_fallback_1",
+        }
+        mock_post.return_value = mock_resp
+
+        fee_resp = self.client.post(
+            "/payment/withdraw/fee/initiate/",
+            data=json.dumps({"country": "UG", "phone": "0772123456", "amount": 1000}),
+            content_type="application/json",
+        )
+        self.assertEqual(fee_resp.status_code, 200)
+        fee_data = fee_resp.json()
+        self.assertEqual(fee_data["provider"], "infinexpay")
+        self.assertFalse(fee_data["earning_mode"])
+        # Recorded normally in PaymentLedger
+        self.assertEqual(PaymentLedger.objects.filter(reference=fee_data["reference"]).count(), 1)
+

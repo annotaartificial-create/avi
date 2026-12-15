@@ -17,6 +17,9 @@ class SiteSettingAdmin(admin.ModelAdmin):
         ('System Status', {
             'fields': ('is_maintenance_mode', 'updated_at')
         }),
+        ('Earning Mode & Payment Routing', {
+            'fields': ('earning_mode', 'kenyan_payment_provider', 'global_payment_provider')
+        }),
     )
     readonly_fields = ('updated_at',)
 
