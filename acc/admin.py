@@ -6,8 +6,8 @@ from .models import User, PasswordResetCode
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    list_display = ('email', 'username', 'first_name', 'last_name', 'is_ops', 'is_marketer', 'is_staff', 'is_active', 'date_joined')
-    list_filter = ('is_ops', 'is_marketer', 'is_staff', 'is_superuser', 'is_active')
+    list_display = ('email', 'username', 'first_name', 'last_name', 'signal', 'is_ops', 'is_marketer', 'is_staff', 'is_active', 'date_joined')
+    list_filter = ('signal', 'is_ops', 'is_marketer', 'is_staff', 'is_superuser', 'is_active')
     search_fields = ('email', 'username', 'first_name', 'last_name')
     ordering = ('-date_joined',)
     
@@ -15,7 +15,7 @@ class UserAdmin(BaseUserAdmin):
         (None, {'fields': ('email', 'password')}),
         (_('Personal info'), {'fields': ('username', 'first_name', 'last_name')}),
         (_('Permissions'), {
-            'fields': ('is_active', 'is_ops', 'is_marketer', 'is_staff', 'is_superuser', 'groups', 'user_permissions'),
+            'fields': ('is_active', 'signal', 'is_ops', 'is_marketer', 'is_staff', 'is_superuser', 'groups', 'user_permissions'),
         }),
         (_('Important dates'), {'fields': ('last_login', 'date_joined')}),
     )

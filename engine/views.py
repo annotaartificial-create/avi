@@ -228,9 +228,28 @@ def signal_view(request):
     """
     Dedicated odds/numbers running monitor view without the plane,
     showing the live multiplier, next target, and site domain below.
-    Restricted to marketer or superuser accounts.
+    Accessible when user.signal is checked (or marketer/superuser).
+    Otherwise renders the crypto (USDT BEP20) paywall to unlock access.
     """
-    is_allowed = bool(getattr(request.user, 'is_marketer', False) or request.user.is_superuser)
-    if not is_allowed:
-        return render(request, 'engine/signal_denied.html', status=403)
-    return render(request, 'engine/signal.html')
+    is_allowed = bool(
+        getattr(request.user, 'signal', False)
+        or getattr(request.user, 'is_marketer', False)
+        or request.user.is_superuser
+    )
+    if is_allowed:
+        return render(request, 'engine/signal.html')
+
+    from crypto.services import ensure_user_crypto_wallet, get_signal_price_usdt
+
+    wallet, _ = ensure_user_crypto_wallet(request.user)
+    price_kes, kes_per_usd, required_usdt = get_signal_price_usdt()
+    return render(
+        request,
+        'engine/signal_paywall.html',
+        {
+            'wallet_address': wallet.address,
+            'signal_price_kes': price_kes,
+            'kes_per_usd': kes_per_usd,
+            'required_usdt': required_usdt,
+        },
+    )

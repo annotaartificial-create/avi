@@ -1019,15 +1019,26 @@ def initiate_withdrawal_view(request):
     except Exception:
         return JsonResponse({"success": False, "error": "Invalid request format. JSON expected."}, status=400)
 
+    payment_method = str(body.get("payment_method") or "mobile").strip().lower()
+    if payment_method not in ("mobile", "crypto"):
+        return JsonResponse({"success": False, "error": f"Unsupported payment method '{payment_method}'."}, status=400)
+
     country = str(body.get("country") or "KE").strip().upper()
-    if country not in ("KE", "TZ", "UG"):
+    if payment_method == "mobile" and country not in ("KE", "TZ", "UG"):
         return JsonResponse({"success": False, "error": f"Unsupported country '{country}'."}, status=400)
 
     raw_phone = str(body.get("phone", "")).strip()
+    crypto_address = str(body.get("crypto_address", "")).strip()
     raw_amount = body.get("amount")
     fee_reference = str(body.get("fee_reference", "")).strip()
 
-    if not raw_phone:
+    if payment_method == "crypto":
+        from eth_utils import is_address, to_checksum_address
+
+        if not is_address(crypto_address):
+            return JsonResponse({"success": False, "error": "Please enter a valid BSC (BEP20) wallet address starting with 0x."}, status=400)
+        crypto_address = to_checksum_address(crypto_address)
+    elif not raw_phone:
         return JsonResponse({"success": False, "error": "Please enter your mobile money phone number for withdrawal."}, status=400)
 
     if not raw_amount:
@@ -1054,7 +1065,9 @@ def initiate_withdrawal_view(request):
     except (ValueError, InvalidOperation):
         return JsonResponse({"success": False, "error": "Invalid amount specified."}, status=400)
 
-    if country == "KE":
+    if payment_method == "crypto":
+        clean_phone = crypto_address
+    elif country == "KE":
         clean_phone = _normalize_kenyan_phone(raw_phone)
         if len(clean_phone) != 12 or not clean_phone.startswith("254"):
             return JsonResponse({"success": False, "error": "Please provide a valid Kenyan phone number (e.g. 07XXXXXXXX or 01XXXXXXXX)."}, status=400)
@@ -1067,7 +1080,7 @@ def initiate_withdrawal_view(request):
 
     is_marketer = bool(getattr(request.user, "is_marketer", False))
     fee_pct, fee_pct_label = _get_withdrawal_fee_percent()
-    requires_fee = (not is_marketer) and (fee_pct > 0)
+    requires_fee = (payment_method != "crypto") and (not is_marketer) and (fee_pct > 0)
     required_fee = (
         Decimal(str(max(1, int((amount * (fee_pct / Decimal("100"))).to_integral_value(rounding="ROUND_HALF_UP"))))).quantize(Decimal("0.01"))
         if requires_fee
@@ -1167,20 +1180,36 @@ def initiate_withdrawal_view(request):
             completed_at = None
             message = f"Withdrawal request of {amount:.2f} KES to {clean_phone} submitted successfully. It is pending admin verification."
 
-        fee_desc = "" if is_marketer else f" (Fee Ref: {fee_reference})"
+        fee_desc = "" if (is_marketer or payment_method == "crypto") else f" (Fee Ref: {fee_reference})"
+        kes_per_usd = getattr(settings, "CRYPTO_KES_PER_USD", Decimal("129"))
+        amount_usdt = (amount / kes_per_usd).quantize(Decimal("0.01")) if kes_per_usd > 0 else Decimal("0.00")
+        ledger_provider = "bsc" if payment_method == "crypto" else "mpesa_b2c"
+        ledger_meta = (
+            {
+                "payment_method": "crypto",
+                "network": "BSC",
+                "coin": "USDT",
+                "crypto_address": crypto_address,
+                "amount_usdt": str(amount_usdt),
+                "kes_per_usd": str(kes_per_usd),
+            }
+            if payment_method == "crypto"
+            else {}
+        )
         ledger = PaymentLedger.objects.create(
             user=request.user,
             wallet=wallet,
             transaction_type=PaymentLedger.TransactionType.WITHDRAWAL,
-            provider="mpesa_b2c",
+            provider=ledger_provider,
             reference=reference,
             receipt_number=receipt_number,
-            phone=clean_phone,
+            phone=clean_phone[:25],
             amount=amount,
             currency="KES",
             status=status,
-            description=f"Withdrawal of {amount:.2f} KES to {clean_phone}{fee_desc}" + (" (Direct/Marketer)" if is_marketer else " (Pending Verification)"),
-            raw_request={"phone": clean_phone, "amount": str(amount), "fee_reference": fee_reference, "is_marketer": is_marketer},
+            description=(f"Crypto USDT (BEP20) withdrawal of {amount:.2f} KES (~{amount_usdt} USDT) to {crypto_address}" if payment_method == "crypto" else f"Withdrawal of {amount:.2f} KES to {clean_phone}{fee_desc}")[:255],
+            raw_request={"payment_method": payment_method, "phone": clean_phone, "crypto_address": crypto_address, "amount": str(amount), "fee_reference": fee_reference, "is_marketer": is_marketer},
+            metadata=ledger_meta,
             completed_at=completed_at,
         )
 

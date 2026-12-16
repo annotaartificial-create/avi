@@ -23,4 +23,7 @@ urlpatterns = [
     path('payments/<int:ledger_id>/sync-deposit/', views.sync_deposit_view, name='sync_deposit'),
     path('payments/<int:ledger_id>/mark-deposit-paid/', views.mark_deposit_paid_view, name='mark_deposit_paid'),
     path('payments/<int:ledger_id>/withdrawal-action/', views.withdrawal_action_view, name='withdrawal_action'),
+
+    # Crypto Treasury (USDT BEP20)
+    path('crypto/', views.crypto_treasury_view, name='crypto_treasury'),
 ]

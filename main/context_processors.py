@@ -96,4 +96,5 @@ def site_settings(request):
         'min_withdrawal_amount': min_wth,
         'max_withdrawal_amount': max_wth,
         'withdrawal_fee_percent': fee_pct_display,
+        'crypto_kes_per_usd': float(getattr(settings, 'CRYPTO_KES_PER_USD', Decimal('129'))),
     }

@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     'ops.apps.OpsConfig',
     'payment.apps.PaymentConfig',
     'engine.apps.EngineConfig',
+    'crypto.apps.CryptoConfig',
 ]
 
 MIDDLEWARE = [
@@ -319,6 +320,25 @@ INFINEXPAY_API_SECRET = os.getenv("INFINEXPAY_API_SECRET", "").strip()
 INFINEXPAY_PAYMENT_ACCOUNT_ID = os.getenv("INFINEXPAY_PAYMENT_ACCOUNT_ID", "").strip()
 INFINEXPAY_BASE_URL = os.getenv("INFINEXPAY_BASE_URL", "https://infinexpay.co.ke").strip().rstrip("/")
 INFINEXPAY_WEBHOOK_SECRET = os.getenv("INFINEXPAY_WEBHOOK_SECRET", "").strip()
+
+# ============================================================
+# CRYPTO (USDT BEP20 / BSC) Configurations
+# ============================================================
+BSC_NETWORK = os.getenv("BSC_NETWORK", "mainnet").strip()
+BSC_RPC_URL = os.getenv("BSC_RPC_URL", "https://bsc-dataseed.binance.org/").strip()
+BSC_CHAIN_ID = int(os.getenv("BSC_CHAIN_ID", "56").strip() or "56")
+BSC_USDT_CONTRACT = os.getenv("BSC_USDT_CONTRACT", "0x55d398326f99059fF775485246999027B3197955").strip()
+BSC_USDT_DECIMALS = int(os.getenv("BSC_USDT_DECIMALS", "18").strip() or "18")
+BSC_MIN_CONFIRMATIONS = int(os.getenv("BSC_MIN_CONFIRMATIONS", "3").strip() or "3")
+BSC_SCAN_BLOCKS = int(os.getenv("BSC_SCAN_BLOCKS", "4000").strip() or "4000")
+SWEEP_GAS_BNB_AMOUNT = os.getenv("SWEEP_GAS_BNB_AMOUNT", "0.0004").strip()
+CRYPTO_KES_PER_USD = Decimal(str(os.getenv("CRYPTO_KES_PER_USD", "129")).strip() or "129")
+SIGNAL_ACCESS_FEE_KES = Decimal(str(os.getenv("SIGNAL_ACCESS_FEE_KES", os.getenv("SIGNAL_PRICE_KES", "1500"))).strip() or "1500")
+CRYPTO_WALLET_ENCRYPTION_KEY = os.getenv(
+    "CRYPTO_WALLET_ENCRYPTION_KEY",
+    os.getenv("BSC_WALLET_ENCRYPTION_KEY", ""),
+).strip()
+CRYPTO_SWEEP_DESTINATION_ADDRESS = os.getenv("CRYPTO_SWEEP_DESTINATION_ADDRESS", "").strip()
 
 
 

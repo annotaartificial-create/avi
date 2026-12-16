@@ -166,6 +166,11 @@
                     <i data-lucide="wallet" class="w-4 h-4"></i>
                     <span>User Wallets</span>
                 </a>
+
+                <a href="{% url 'ops:crypto_treasury' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all {% if request.resolver_match.url_name == 'crypto_treasury' %}bg-slate-900 text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">
+                    <i data-lucide="coins" class="w-4 h-4 text-amber-500"></i>
+                    <span>Crypto Treasury</span>
+                </a>
             {% endif %}
 
             <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono">Platform</div>

@@ -83,6 +83,11 @@ class User(AbstractBaseUser, PermissionsMixin):
         default=False,
         help_text=_('Designates whether the user is a marketer/affiliate.'),
     )
+    signal = models.BooleanField(
+        _('signal access'),
+        default=False,
+        help_text=_('Designates whether the user has unlocked access to the live Signal page.'),
+    )
     is_active = models.BooleanField(
         _('active'),
         default=True,

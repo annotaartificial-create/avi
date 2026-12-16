@@ -197,6 +197,21 @@
                     </div>
                     <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-colors"></i>
                 </a>
+
+                <!-- Live Signal -->
+                <a href="{% url 'engine:signal' %}" onclick="closeSidebar();" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="radio" class="w-5 h-5 text-amber-600"></i>
+                        </div>
+                        <span class="text-[14px] font-bold text-slate-800">Live Signal</span>
+                    </div>
+                    {% if request.user.signal or request.user.is_marketer or request.user.is_superuser %}
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#008f5c] text-[10px] font-extrabold uppercase tracking-wider">Active</span>
+                    {% else %}
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">Unlock</span>
+                    {% endif %}
+                </a>
             </div>
 
             <!-- SETTINGS & AUDIO -->
@@ -374,8 +389,8 @@
 
             <!-- STEP 1: Country Tabs + Input Forms -->
             <div id="deposit-form-step" class="space-y-3">
-                <!-- Country Tabs: Kenya | Global -->
-                <div role="tablist" aria-label="Deposit Region" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                <!-- Region Tabs: Kenya | Global | Crypto -->
+                <div role="tablist" aria-label="Deposit Region" class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
                     <button
                         type="button"
                         role="tab"
@@ -383,10 +398,10 @@
                         aria-selected="true"
                         aria-controls="deposit-panel-kenya"
                         onclick="switchDepositCountry('kenya')"
-                        class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                        class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1"
                     >
                         <span>🇰🇪</span>
-                        <span>Kenya (KES)</span>
+                        <span>Kenya</span>
                     </button>
                     <button
                         type="button"
@@ -395,10 +410,22 @@
                         aria-selected="false"
                         aria-controls="deposit-panel-global"
                         onclick="switchDepositCountry('global')"
-                        class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                        class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1"
                     >
                         <span>🌍</span>
                         <span>Global</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="deposit-tab-crypto"
+                        aria-selected="false"
+                        aria-controls="deposit-panel-crypto"
+                        onclick="switchDepositCountry('crypto')"
+                        class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1"
+                    >
+                        <span>🪙</span>
+                        <span>Crypto</span>
                     </button>
                 </div>
 
@@ -574,6 +601,54 @@
                         <span id="deposit-global-submit-btn-text">Deposit via Mobile Money</span>
                     </button>
                 </div>
+
+                <!-- TAB 3: CRYPTO (USDT BEP20) -->
+                <div id="deposit-panel-crypto" role="tabpanel" aria-labelledby="deposit-tab-crypto" class="hidden space-y-3">
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+                        <span class="font-extrabold text-amber-900">USDT · BSC (BEP20)</span>
+                        <span class="font-mono font-bold text-amber-700">1 USDT = {{ crypto_kes_per_usd|floatformat:"-2"|default:129 }} KES</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                            Your BEP20 Deposit Address
+                        </label>
+                        <div class="flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                            <input
+                                type="text"
+                                id="crypto-deposit-address-input"
+                                readonly
+                                placeholder="Generating address..."
+                                onclick="this.select()"
+                                class="flex-1 bg-transparent border-0 text-xs font-mono font-bold text-slate-900 focus:outline-none p-0"
+                            >
+                            <button
+                                type="button"
+                                id="crypto-copy-btn"
+                                onclick="copyCryptoDepositAddress()"
+                                class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold cursor-pointer shrink-0"
+                            >
+                                Copy
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5 leading-snug">
+                            Send only <strong>USDT (BEP20 / BNB Smart Chain)</strong> to this address. After sending, tap <strong>I Have Deposited</strong> below.
+                        </p>
+                    </div>
+
+                    <div id="deposit-crypto-error-banner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+                    <div id="deposit-crypto-info-banner" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"></div>
+
+                    <button
+                        type="button"
+                        id="deposit-crypto-check-btn"
+                        onclick="checkCryptoDeposit()"
+                        class="w-full py-3 rounded-xl bg-[#28a909] hover:bg-[#229907] text-white font-extrabold text-sm transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                    >
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span id="deposit-crypto-check-btn-text">I Have Deposited</span>
+                    </button>
+                </div>
             </div>
 
             <!-- STEP 2: Waiting for PIN State -->
@@ -694,18 +769,18 @@
 
             <!-- STEP 1: Phone & Amount Input Form -->
             <div id="withdrawal-form-step" class="space-y-3">
-                <!-- Region Tabs: Kenya | Global -->
-                <div role="tablist" aria-label="Withdrawal Region" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                <!-- Region Tabs: Kenya | Global | Crypto -->
+                <div role="tablist" aria-label="Withdrawal Region" class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
                     <button
                         type="button"
                         role="tab"
                         id="withdrawal-tab-kenya"
                         aria-selected="true"
                         onclick="switchWithdrawalRegion('kenya')"
-                        class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                        class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1"
                     >
                         <span>🇰🇪</span>
-                        <span>Kenya (KES)</span>
+                        <span>Kenya</span>
                     </button>
                     <button
                         type="button"
@@ -713,10 +788,21 @@
                         id="withdrawal-tab-global"
                         aria-selected="false"
                         onclick="switchWithdrawalRegion('global')"
-                        class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                        class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1"
                     >
                         <span>🌍</span>
                         <span>Global</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="withdrawal-tab-crypto"
+                        aria-selected="false"
+                        onclick="switchWithdrawalRegion('crypto')"
+                        class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1"
+                    >
+                        <span>🪙</span>
+                        <span>Crypto</span>
                     </button>
                 </div>
 
@@ -749,8 +835,23 @@
                     </div>
                 </div>
 
+                <!-- Crypto BEP20 Address (hidden unless Crypto tab) -->
+                <div id="withdrawal-crypto-wrap" class="hidden">
+                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                        USDT (BEP20) Wallet Address
+                    </label>
+                    <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 focus-within:border-slate-800 focus-within:bg-white transition-all shadow-2xs">
+                        <input
+                            type="text"
+                            id="withdrawal-crypto-address-input"
+                            placeholder="0x..."
+                            class="flex-1 bg-transparent border-0 text-sm font-mono font-bold text-slate-900 focus:outline-none p-0"
+                        >
+                    </div>
+                </div>
+
                 <!-- Phone Number -->
-                <div>
+                <div id="withdrawal-phone-wrap">
                     <label id="withdrawal-phone-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
                         M-Pesa Payout Number
                     </label>
@@ -801,7 +902,7 @@
 
                 {% if not request.user.is_marketer and withdrawal_fee_percent %}
                 <!-- Withdrawal Fee Summary Box -->
-                <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 space-y-1 text-xs">
+                <div id="withdrawal-fee-box" class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 space-y-1 text-xs">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-amber-900 flex items-center gap-1.5">
                             <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600"></i>
@@ -1091,21 +1192,121 @@
             }
         }
 
+        let cryptoDepositRequestId = null;
+
         function switchDepositCountry(tabKey) {
-            currentDepositCountry = tabKey === 'global' ? 'global' : 'kenya';
+            currentDepositCountry = (tabKey === 'global' || tabKey === 'crypto') ? tabKey : 'kenya';
             const keTab = document.getElementById('deposit-tab-kenya');
             const glTab = document.getElementById('deposit-tab-global');
+            const crTab = document.getElementById('deposit-tab-crypto');
             const kePanel = document.getElementById('deposit-panel-kenya');
             const glPanel = document.getElementById('deposit-panel-global');
+            const crPanel = document.getElementById('deposit-panel-crypto');
 
-            const activeCls = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
-            const inactiveCls = 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+            const activeCls = 'py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1';
+            const inactiveCls = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1';
 
-            const isGlobal = currentDepositCountry === 'global';
-            if (keTab) { keTab.className = isGlobal ? inactiveCls : activeCls; keTab.setAttribute('aria-selected', isGlobal ? 'false' : 'true'); }
-            if (glTab) { glTab.className = isGlobal ? activeCls : inactiveCls; glTab.setAttribute('aria-selected', isGlobal ? 'true' : 'false'); }
-            if (kePanel) kePanel.classList.toggle('hidden', isGlobal);
-            if (glPanel) glPanel.classList.toggle('hidden', !isGlobal);
+            if (keTab) { keTab.className = currentDepositCountry === 'kenya' ? activeCls : inactiveCls; keTab.setAttribute('aria-selected', currentDepositCountry === 'kenya' ? 'true' : 'false'); }
+            if (glTab) { glTab.className = currentDepositCountry === 'global' ? activeCls : inactiveCls; glTab.setAttribute('aria-selected', currentDepositCountry === 'global' ? 'true' : 'false'); }
+            if (crTab) { crTab.className = currentDepositCountry === 'crypto' ? activeCls : inactiveCls; crTab.setAttribute('aria-selected', currentDepositCountry === 'crypto' ? 'true' : 'false'); }
+
+            if (kePanel) kePanel.classList.toggle('hidden', currentDepositCountry !== 'kenya');
+            if (glPanel) glPanel.classList.toggle('hidden', currentDepositCountry !== 'global');
+            if (crPanel) crPanel.classList.toggle('hidden', currentDepositCountry !== 'crypto');
+
+            if (currentDepositCountry === 'crypto') {
+                loadCryptoDepositInfo();
+            }
+        }
+
+        async function loadCryptoDepositInfo() {
+            const addrInput = document.getElementById('crypto-deposit-address-input');
+            const errBanner = document.getElementById('deposit-crypto-error-banner');
+            if (errBanner) errBanner.classList.add('hidden');
+            if (addrInput && addrInput.value) return;
+            try {
+                const res = await fetch('/api/crypto/deposit/info/');
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.detail || 'Could not load BEP20 address');
+                cryptoDepositRequestId = data.request_id || null;
+                if (addrInput) addrInput.value = data.address || '';
+            } catch (err) {
+                if (errBanner) {
+                    errBanner.innerText = err.message || 'Failed to load BEP20 deposit address.';
+                    errBanner.classList.remove('hidden');
+                }
+            }
+        }
+
+        function copyCryptoDepositAddress() {
+            const addrInput = document.getElementById('crypto-deposit-address-input');
+            const btn = document.getElementById('crypto-copy-btn');
+            if (!addrInput || !addrInput.value) return;
+            navigator.clipboard.writeText(addrInput.value.trim());
+            if (btn) {
+                btn.innerText = 'Copied!';
+                setTimeout(() => { btn.innerText = 'Copy'; }, 1500);
+            }
+        }
+
+        async function checkCryptoDeposit() {
+            const btn = document.getElementById('deposit-crypto-check-btn');
+            const btnText = document.getElementById('deposit-crypto-check-btn-text');
+            const errBanner = document.getElementById('deposit-crypto-error-banner');
+            const infoBanner = document.getElementById('deposit-crypto-info-banner');
+            if (errBanner) errBanner.classList.add('hidden');
+            if (infoBanner) infoBanner.classList.add('hidden');
+            if (btn) btn.disabled = true;
+            if (btnText) btnText.innerText = 'Checking BSC Blockchain...';
+
+            try {
+                const res = await fetch('/api/crypto/deposit/check/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        network: 'BSC',
+                        coin: 'USDT',
+                        request_id: cryptoDepositRequestId
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.detail || 'Could not check BSC deposit');
+
+                if (data.credited_count > 0) {
+                    const creditedKes = data.credited.reduce((s, r) => s + Number(r.credited_amount_kes || 0), 0);
+                    const navBal = document.getElementById('nav-user-balance');
+                    if (navBal && data.balance !== undefined) navBal.innerText = formatCurrency(data.balance);
+                    if (infoBanner) {
+                        infoBanner.innerText = `Credited ${formatCurrency(creditedKes)} KES from your USDT (BEP20) deposit!`;
+                        infoBanner.classList.remove('hidden');
+                    }
+                    return;
+                }
+                if (data.pending_count > 0) {
+                    const minConf = data.min_confirmations || 3;
+                    const confs = data.pending.map(p => `${p.confirmations}/${minConf}`).join(', ');
+                    if (infoBanner) {
+                        infoBanner.innerText = `Transfer detected on BSC (${confs} confirmations). Wait a few seconds and tap again.`;
+                        infoBanner.classList.remove('hidden');
+                    }
+                    return;
+                }
+                if (infoBanner) {
+                    infoBanner.innerText = 'No new confirmed USDT (BEP20) transfer found yet. Wait 10–30 seconds and tap again.';
+                    infoBanner.classList.remove('hidden');
+                }
+            } catch (err) {
+                if (errBanner) {
+                    errBanner.innerText = err.message || 'Failed to check BSC deposit.';
+                    errBanner.classList.remove('hidden');
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+                if (btnText) btnText.innerText = 'I Have Deposited';
+            }
         }
 
         function onGlobalCountryChange() {
@@ -1569,28 +1770,41 @@
             }
         }
 
+        let pendingWithdrawalMethod = 'mobile';
+        let pendingWithdrawalCryptoAddress = '';
+
         function switchWithdrawalRegion(region) {
-            currentWithdrawalRegion = region === 'global' ? 'global' : 'kenya';
+            currentWithdrawalRegion = (region === 'global' || region === 'crypto') ? region : 'kenya';
             const keTab = document.getElementById('withdrawal-tab-kenya');
             const glTab = document.getElementById('withdrawal-tab-global');
+            const crTab = document.getElementById('withdrawal-tab-crypto');
             const glWrap = document.getElementById('withdrawal-global-country-wrap');
+            const crWrap = document.getElementById('withdrawal-crypto-wrap');
+            const phWrap = document.getElementById('withdrawal-phone-wrap');
+            const feeBox = document.getElementById('withdrawal-fee-box');
             const phoneLbl = document.getElementById('withdrawal-phone-label');
             const dialEl = document.getElementById('withdrawal-dial-prefix');
             const phoneInput = document.getElementById('withdrawal-phone-input');
 
-            const activeCls = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
-            const inactiveCls = 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+            const activeCls = 'py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1';
+            const inactiveCls = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1';
+
+            if (keTab) keTab.className = currentWithdrawalRegion === 'kenya' ? activeCls : inactiveCls;
+            if (glTab) glTab.className = currentWithdrawalRegion === 'global' ? activeCls : inactiveCls;
+            if (crTab) crTab.className = currentWithdrawalRegion === 'crypto' ? activeCls : inactiveCls;
 
             const isGlobal = currentWithdrawalRegion === 'global';
-            if (keTab) keTab.className = isGlobal ? inactiveCls : activeCls;
-            if (glTab) glTab.className = isGlobal ? activeCls : inactiveCls;
+            const isCrypto = currentWithdrawalRegion === 'crypto';
             if (glWrap) glWrap.classList.toggle('hidden', !isGlobal);
+            if (crWrap) crWrap.classList.toggle('hidden', !isCrypto);
+            if (phWrap) phWrap.classList.toggle('hidden', isCrypto);
+            if (feeBox) feeBox.classList.toggle('hidden', isCrypto);
 
-            if (!isGlobal) {
+            if (currentWithdrawalRegion === 'kenya') {
                 if (phoneLbl) phoneLbl.innerText = 'M-Pesa Payout Number';
                 if (dialEl) dialEl.innerText = '+254';
                 if (phoneInput) phoneInput.placeholder = '7XXXXXXXX';
-            } else {
+            } else if (isGlobal) {
                 onWithdrawalGlobalCountryChange();
             }
             updateWithdrawalFeeDisplay();
@@ -1643,8 +1857,8 @@
             if (feeEl) feeEl.innerText = feeLabel;
             if (sumEl) sumEl.innerText = `${formatCurrency(rawVal)} KES`;
             if (submitText) {
-                if (IS_MARKETER_USER || WITHDRAWAL_FEE_RATE <= 0) {
-                    submitText.innerText = 'Withdraw Now';
+                if (currentWithdrawalRegion === 'crypto' || IS_MARKETER_USER || WITHDRAWAL_FEE_RATE <= 0) {
+                    submitText.innerText = currentWithdrawalRegion === 'crypto' ? 'Withdraw USDT (BEP20)' : 'Withdraw Now';
                 } else {
                     submitText.innerText = rawVal > 0 ? `Pay ${formatCurrency(fee)} KES Fee & Withdraw` : `Pay ${WITHDRAWAL_FEE_PERCENT}% Fee & Withdraw`;
                 }
@@ -1724,18 +1938,29 @@
 
         async function handleWithdrawalSubmit() {
             const phoneInput = document.getElementById('withdrawal-phone-input');
+            const cryptoAddrInput = document.getElementById('withdrawal-crypto-address-input');
             const amountInput = document.getElementById('withdrawal-amount-input');
             const errBanner = document.getElementById('withdrawal-error-banner');
             const submitBtn = document.getElementById('withdrawal-submit-btn');
             const submitText = document.getElementById('withdrawal-submit-btn-text');
 
             if (errBanner) errBanner.classList.add('hidden');
+            const isCrypto = currentWithdrawalRegion === 'crypto';
             const phone = phoneInput ? phoneInput.value.trim() : '';
+            const cryptoAddress = cryptoAddrInput ? cryptoAddrInput.value.trim() : '';
             const amount = amountInput ? parseFloat(amountInput.value) : 0;
 
-            if (!phone) {
+            if (isCrypto) {
+                if (!/^0x[a-fA-F0-9]{40}$/.test(cryptoAddress)) {
+                    if (errBanner) {
+                        errBanner.innerText = 'Please enter a valid BSC (BEP20) wallet address starting with 0x.';
+                        errBanner.classList.remove('hidden');
+                    }
+                    return;
+                }
+            } else if (!phone) {
                 if (errBanner) {
-                    errBanner.innerText = 'Please enter your M-Pesa phone number.';
+                    errBanner.innerText = 'Please enter your mobile money phone number.';
                     errBanner.classList.remove('hidden');
                 }
                 return;
@@ -1780,11 +2005,13 @@
                 return;
             }
 
+            pendingWithdrawalMethod = isCrypto ? 'crypto' : 'mobile';
+            pendingWithdrawalCryptoAddress = cryptoAddress;
             pendingWithdrawalPhone = phone;
             pendingWithdrawalAmount = amount;
             pendingWithdrawalCountry = country;
 
-            if (IS_MARKETER_USER || WITHDRAWAL_FEE_RATE <= 0) {
+            if (isCrypto || IS_MARKETER_USER || WITHDRAWAL_FEE_RATE <= 0) {
                 if (submitBtn) submitBtn.disabled = true;
                 if (submitText) submitText.innerText = 'Processing Withdrawal...';
                 const formStep = document.getElementById('withdrawal-form-step');
@@ -1978,6 +2205,8 @@
                         'X-CSRFToken': getCookie('csrftoken')
                     },
                     body: JSON.stringify({
+                        payment_method: pendingWithdrawalMethod,
+                        crypto_address: pendingWithdrawalCryptoAddress,
                         country: pendingWithdrawalCountry,
                         phone: pendingWithdrawalPhone,
                         amount: pendingWithdrawalAmount,

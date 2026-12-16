@@ -1,0 +1,171 @@
+{% extends "ops/base.html" %}
+
+{% block title %}Crypto Treasury (USDT BEP20){% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Crypto Treasury (USDT · BSC BEP20)</h2>
+            <p class="text-xs text-slate-500 mt-1">Manage the BSC (BEP20) admin treasury wallet, sweep user USDT with minimal BNB gas, and send USDT out.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <form method="post" action="{% url 'ops:crypto_treasury' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" value="refresh_user_wallets">
+                <button type="submit" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Refresh User Balances</span>
+                </button>
+            </form>
+            <form method="post" action="{% url 'ops:crypto_treasury' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" value="sweep_all">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Sweep All Credited Deposits</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">Admin Treasury Wallet</h3>
+                    <p class="text-[11px] text-slate-500">One-time BSC (BEP20) collection &amp; gas wallet</p>
+                </div>
+                {% if admin_wallet %}
+                <form method="post" action="{% url 'ops:crypto_treasury' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action_type" value="refresh_admin_wallet">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Sync Chain</span>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
+            {% if admin_wallet %}
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Treasury Address ({{ admin_wallet.network }} · {{ admin_wallet.coin }})</span>
+                    <code id="admin-wallet-addr" class="text-xs font-mono font-bold text-slate-900 break-all">{{ admin_wallet.address }}</code>
+                </div>
+                <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('admin-wallet-addr').textContent.trim()); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy', 1500);" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+                    Copy
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">USDT Balance</span>
+                    <p class="text-xl font-extrabold font-mono text-slate-900 mt-1">{{ admin_wallet.usdt_balance }} <span class="text-xs text-slate-500">USDT</span></p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">BNB Balance (Gas)</span>
+                    <p class="text-xl font-extrabold font-mono text-slate-900 mt-1">{{ admin_wallet.bnb_balance }} <span class="text-xs text-slate-500">BNB</span></p>
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-500">
+                Keep a small amount of <strong>BNB</strong> here (~0.0004 BNB per sweep &amp; ~0.0002 BNB per withdrawal) for BEP-20 gas.
+            </p>
+            {% else %}
+            <div class="p-5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-3">
+                <p class="text-xs text-slate-500">No Admin Crypto Wallet has been generated yet.</p>
+                <form method="post" action="{% url 'ops:crypto_treasury' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action_type" value="generate_admin_wallet">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">
+                        Generate Admin Crypto Wallet
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
+            <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Send USDT Out</h3>
+                <p class="text-[11px] text-slate-500">Transfer pooled USDT (BEP20) to an external address</p>
+            </div>
+            <form method="post" action="{% url 'ops:crypto_treasury' %}" class="space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" value="send_admin_usdt">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">External BEP20 Address</label>
+                    <input type="text" name="to_address" required placeholder="0x..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono text-slate-900">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Amount (USDT)</label>
+                    <input type="number" name="amount" step="0.000001" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono text-slate-900">
+                </div>
+                <button type="submit" {% if not admin_wallet %}disabled{% endif %} class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold disabled:opacity-40 cursor-pointer">
+                    Send USDT
+                </button>
+            </form>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Total Swept (All-Time):</span>
+                <span class="font-mono font-bold text-slate-900">{{ house_balance.crypto_balance }} USDT</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-2xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-sm font-extrabold text-slate-900">User Deposit Wallets Ready for Sweep</h3>
+                <p class="text-[11px] text-slate-500">Wallets with &gt; 1 USDT balance or credited unswept deposits</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-mono font-bold text-slate-700">{{ user_wallets|length }} wallet{{ user_wallets|length|pluralize }}</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-100 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        <th class="px-5 py-3">User</th>
+                        <th class="px-5 py-3">BSC Address</th>
+                        <th class="px-5 py-3 text-right">USDT</th>
+                        <th class="px-5 py-3 text-right">BNB</th>
+                        <th class="px-5 py-3 text-center">Unswept</th>
+                        <th class="px-5 py-3 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                    {% for w in user_wallets %}
+                    <tr class="hover:bg-slate-50/60">
+                        <td class="px-5 py-3 font-semibold text-slate-900">{{ w.username }}</td>
+                        <td class="px-5 py-3 font-mono text-[11px] text-slate-600">{{ w.address }}</td>
+                        <td class="px-5 py-3 text-right font-mono font-bold text-slate-900">{{ w.usdt_balance }}</td>
+                        <td class="px-5 py-3 text-right font-mono text-slate-500">{{ w.bnb_balance }}</td>
+                        <td class="px-5 py-3 text-center">
+                            {% if w.has_unswept_deposits %}
+                            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Yes</span>
+                            {% else %}
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">No</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-3 text-right">
+                            <form method="post" action="{% url 'ops:crypto_treasury' %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action_type" value="sweep_wallet">
+                                <input type="hidden" name="wallet_id" value="{{ w.wallet_id }}">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold cursor-pointer">
+                                    Sweep USDT
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-5 py-8 text-center text-xs text-slate-400">No user crypto wallets currently have &gt; 1 USDT or unswept deposits.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

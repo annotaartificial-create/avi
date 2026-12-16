@@ -641,3 +641,127 @@ def withdrawal_action_view(request, ledger_id: int):
 
     messages.success(request, msg)
     return redirect('ops:payments')
+
+
+@ops_required
+def crypto_treasury_view(request):
+    """Ops Crypto Treasury page: manage BSC (BEP20) AdminCryptoWallet, sync balances, sweep & send USDT."""
+    from django.conf import settings as dj_settings
+    from eth_utils import is_address, to_checksum_address
+
+    from crypto.models import AdminCryptoWallet
+    from crypto.services import (
+        CryptoConfigError,
+        ensure_admin_crypto_wallet,
+        get_or_create_house_balance,
+        list_ops_crypto_wallets,
+        refresh_admin_wallet_balances,
+        refresh_ops_crypto_wallet_balances,
+        send_usdt_from_admin,
+        sweep_credited_deposits_to_admin,
+        sweep_user_wallet_onchain_usdt,
+    )
+
+    if request.method == "POST":
+        action_type = request.POST.get("action_type", "").strip()
+        try:
+            if action_type == "generate_admin_wallet":
+                wallet, created = ensure_admin_crypto_wallet(created_by=request.user)
+                try:
+                    refresh_admin_wallet_balances(wallet)
+                except Exception:
+                    pass
+                if created:
+                    messages.success(request, f"Admin Crypto Wallet generated: {wallet.address}")
+                else:
+                    messages.info(request, f"Admin Crypto Wallet already exists: {wallet.address}")
+
+            elif action_type == "refresh_admin_wallet":
+                wallet = AdminCryptoWallet.objects.order_by("id").first()
+                if wallet is None:
+                    messages.error(request, "Generate an Admin Crypto Wallet first.")
+                else:
+                    wallet = refresh_admin_wallet_balances(wallet)
+                    messages.success(
+                        request,
+                        f"Synced balances: {wallet.usdt_balance} USDT, {wallet.bnb_balance} BNB.",
+                    )
+
+            elif action_type == "refresh_user_wallets":
+                refreshed, errors = refresh_ops_crypto_wallet_balances()
+                if errors:
+                    messages.warning(
+                        request,
+                        f"Refreshed {len(refreshed)} wallet(s) with {len(errors)} error(s): {errors[0]}",
+                    )
+                else:
+                    messages.success(request, f"Refreshed on-chain balances for {len(refreshed)} wallet(s).")
+
+            elif action_type == "sweep_all":
+                result = sweep_credited_deposits_to_admin(requested_by=request.user)
+                if result.errors:
+                    messages.warning(
+                        request,
+                        f"Swept {result.swept_wallets}/{result.attempted_wallets} wallet(s) "
+                        f"({result.swept_amount_token} USDT). Errors: {'; '.join(result.errors[:2])}",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"Swept {result.swept_wallets} wallet(s) totaling {result.swept_amount_token} USDT "
+                        f"to {result.admin_address}.",
+                    )
+
+            elif action_type == "sweep_wallet":
+                wallet_id = int(request.POST.get("wallet_id", "0"))
+                res = sweep_user_wallet_onchain_usdt(wallet_id=wallet_id)
+                messages.success(
+                    request,
+                    f"Swept {res['amount_token']} USDT from {res['from_address']} (txid: {res['txid']}).",
+                )
+
+            elif action_type == "send_admin_usdt":
+                to_address = request.POST.get("to_address", "").strip()
+                raw_amount = request.POST.get("amount", "").strip()
+                if not is_address(to_address):
+                    raise ValueError("Enter a valid BSC (BEP20) destination address starting with 0x.")
+                to_address = to_checksum_address(to_address)
+                try:
+                    amount_token = Decimal(raw_amount)
+                except (InvalidOperation, ValueError):
+                    raise ValueError("Enter a valid USDT amount.")
+                if amount_token <= 0:
+                    raise ValueError("Amount must be greater than 0.")
+                txid = send_usdt_from_admin(to_address=to_address, amount_token=amount_token)
+                messages.success(
+                    request,
+                    f"Sent {amount_token} USDT to {to_address} (txid: {txid}).",
+                )
+            else:
+                messages.error(request, "Unknown crypto treasury action.")
+        except (CryptoConfigError, ValueError) as exc:
+            messages.error(request, str(exc))
+        except Exception as exc:
+            messages.error(request, f"Crypto operation failed: {exc}")
+
+        return redirect('ops:crypto_treasury')
+
+    admin_wallet = AdminCryptoWallet.objects.order_by("id").first()
+    house_balance = get_or_create_house_balance()
+    user_wallets = list_ops_crypto_wallets()
+    sweep_destination = str(
+        getattr(dj_settings, "CRYPTO_SWEEP_DESTINATION_ADDRESS", "") or ""
+    ).strip()
+
+    return render(
+        request,
+        "ops/crypto.html",
+        {
+            "page_title": "Crypto Treasury (USDT BEP20)",
+            "is_ops_staff": True,
+            "admin_wallet": admin_wallet,
+            "house_balance": house_balance,
+            "user_wallets": user_wallets,
+            "sweep_destination": sweep_destination,
+        },
+    )

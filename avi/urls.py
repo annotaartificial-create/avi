@@ -25,6 +25,7 @@ urlpatterns = [
     path('auth/', include('acc.urls', namespace='acc')),
     path('play/', include('engine.urls', namespace='engine')),
     path('payment/', include('payment.urls', namespace='payment')),
+    path('api/crypto/', include('crypto.urls', namespace='crypto')),
     path('ops/', include('ops.urls', namespace='ops')),
     path('', include('main.urls', namespace='main')),
 ]
