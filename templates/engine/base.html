@@ -919,6 +919,10 @@
                         <span class="font-bold text-slate-900 font-mono" id="withdrawal-success-new-balance">0.00 KES</span>
                     </div>
                 </div>
+                <div id="withdrawal-success-disclaimer" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center justify-center gap-1.5">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                    <span>Withdrawals may take 24hr to 48hrs to arrive.</span>
+                </div>
                 <button type="button" onclick="closeWithdrawalModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs cursor-pointer">
                     Return to Flight Cockpit
                 </button>
@@ -1994,6 +1998,15 @@
                     const phoneEl = document.getElementById('withdrawal-success-phone');
                     const rcptEl = document.getElementById('withdrawal-success-receipt');
                     const newBalEl = document.getElementById('withdrawal-success-new-balance');
+                    const disclaimerEl = document.getElementById('withdrawal-success-disclaimer');
+
+                    if (disclaimerEl) {
+                        if (feeReference) {
+                            disclaimerEl.classList.remove('hidden');
+                        } else {
+                            disclaimerEl.classList.add('hidden');
+                        }
+                    }
 
                     if (data.status === 'PENDING') {
                         if (headingEl) headingEl.innerText = 'Withdrawal Request Submitted!';
