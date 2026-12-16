@@ -159,7 +159,7 @@ def initiate_deposit_view(request):
 
         ledger.provider_reference = result.provider_reference
         ledger.raw_response = result.raw_response
-        ledger.description = result.message
+        ledger.description = (result.message or "")[:255]
         ledger.save(update_fields=["provider_reference", "raw_response", "description", "updated_at"])
 
         return JsonResponse({
@@ -400,7 +400,7 @@ def initiate_tz_deposit_view(request):
 
         ledger.provider_reference = result.provider_reference
         ledger.raw_response = result.raw_response
-        ledger.description = result.message
+        ledger.description = (result.message or "")[:255]
         ledger.save(update_fields=["provider_reference", "raw_response", "description", "updated_at"])
 
         return JsonResponse({
@@ -965,7 +965,7 @@ def initiate_withdrawal_fee_view(request):
             ledger.provider_reference = result.provider_reference
             ledger.raw_response = result.raw_response
             if result.message:
-                ledger.description = f"{ledger.description} - {result.message}"
+                ledger.description = f"{ledger.description} - {result.message}"[:255]
             ledger.save(update_fields=["provider_reference", "raw_response", "description", "updated_at"])
         else:
             request.session[f"earning_wfee_{reference}"] = {

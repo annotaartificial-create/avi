@@ -320,7 +320,7 @@ class PaymentLedger(models.Model):
             if raw_response:
                 locked.raw_response = raw_response
             if reason:
-                locked.description = reason
+                locked.description = str(reason)[:255]
             locked.completed_at = timezone.now()
             locked.save(update_fields=[
                 'status', 'receipt_number', 'raw_response', 'description', 'completed_at', 'updated_at'
