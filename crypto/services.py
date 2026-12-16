@@ -31,6 +31,11 @@ from .models import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_BSC_RPC_URL = "https://bsc-dataseed.binance.org/"
+DEFAULT_BSC_FALLBACK_RPCS = [
+    "https://bsc-dataseed1.defibit.io/",
+    "https://bsc-dataseed1.ninicoin.io/",
+    "https://bsc-rpc.publicnode.com",
+]
 DEFAULT_MAINNET_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955"
 DEFAULT_TESTNET_USDT_CONTRACT = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd"
 TRANSFER_TOPIC_HEX = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -186,9 +191,9 @@ def _chain_id() -> int:
 
 def _scan_blocks() -> int:
     try:
-        return max(500, int(_get_crypto_setting("BSC_SCAN_BLOCKS", 4000)))
+        return max(200, int(_get_crypto_setting("BSC_SCAN_BLOCKS", 1000)))
     except (TypeError, ValueError):
-        return 4000
+        return 1000
 
 
 def _sweep_gas_bnb() -> Decimal:
@@ -219,16 +224,27 @@ def _sweep_destination_address(admin_wallet: AdminCryptoWallet | None = None) ->
 
 
 def _rpc_call(method: str, params: list, timeout: int = 15) -> Any:
-    url = _rpc_url()
+    primary = _rpc_url()
+    urls = [primary] + [u for u in DEFAULT_BSC_FALLBACK_RPCS if u != primary]
     payload = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
-    resp = requests.post(url, json=payload, timeout=timeout)
-    resp.raise_for_status()
-    data = resp.json()
-    if isinstance(data, dict) and data.get("error"):
-        err = data["error"]
-        msg = err.get("message") if isinstance(err, dict) else str(err)
-        raise RuntimeError(f"BSC RPC error ({method}): {msg}")
-    return data.get("result") if isinstance(data, dict) else None
+    last_err: Exception | None = None
+
+    for url in urls:
+        try:
+            resp = requests.post(url, json=payload, timeout=timeout)
+            resp.raise_for_status()
+            data = resp.json()
+            if isinstance(data, dict) and data.get("error"):
+                err = data["error"]
+                msg = err.get("message") if isinstance(err, dict) else str(err)
+                raise RuntimeError(f"BSC RPC error ({method}): {msg}")
+            return data.get("result") if isinstance(data, dict) else None
+        except Exception as exc:
+            last_err = exc
+            logger.warning("BSC RPC %s failed on %s: %s", method, url, exc)
+            continue
+
+    raise last_err or RuntimeError(f"BSC RPC error ({method}): all endpoints failed")
 
 
 def get_latest_block_number() -> int:
@@ -393,31 +409,27 @@ def _fetch_inbound_token_transfers(to_address: str, from_block: int, to_block: i
     contract = _usdt_contract_address()
     topic_to = "0x" + addr[2:].lower().rjust(64, "0")
 
-    def _query(start_blk: int, end_blk: int) -> list[dict]:
+    chunk_size = int(_get_crypto_setting("BSC_LOGS_CHUNK_SIZE", 500))
+    logs: list[dict] = []
+    cursor = max(0, from_block)
+    while cursor <= to_block:
+        chunk_end = min(to_block, cursor + chunk_size - 1)
         res = _rpc_call(
             "eth_getLogs",
             [
                 {
-                    "fromBlock": hex(max(0, start_blk)),
-                    "toBlock": hex(max(0, end_blk)),
+                    "fromBlock": hex(cursor),
+                    "toBlock": hex(chunk_end),
                     "address": contract,
                     "topics": [TRANSFER_TOPIC_HEX, None, topic_to],
                 }
             ],
             timeout=20,
         )
-        return res if isinstance(res, list) else []
-
-    try:
-        return _query(from_block, to_block)
-    except Exception:
-        logs: list[dict] = []
-        cursor = max(0, from_block)
-        while cursor <= to_block:
-            chunk_end = min(to_block, cursor + 999)
-            logs.extend(_query(cursor, chunk_end))
-            cursor = chunk_end + 1
-        return logs
+        if isinstance(res, list):
+            logs.extend(res)
+        cursor = chunk_end + 1
+    return logs
 
 
 def _get_or_create_locked_deposit(

@@ -1033,3 +1033,39 @@ RuntimeError: BSC RPC error (eth_getLogs): limit exceeded
 2026-12-16 17:08:35,361 | INFO     | django.server | "GET /admin/jsi18n/ HTTP/1.1" 200 3342
 2026-12-16 17:08:37,062 | WARNING  | django.request | Not Found: /sw.js
 2026-12-16 17:08:37,063 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-16 17:27:46,518 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-16 17:27:48,979 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed.binance.org:443
+2026-12-16 17:27:51,990 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed.binance.org:443 "POST / HTTP/1.1" 200 45
+2026-12-16 17:27:52,138 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed.binance.org:443
+2026-12-16 17:27:53,370 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed.binance.org:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:27:53,371 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed.binance.org/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:27:53,372 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed1.defibit.io:443
+2026-12-16 17:27:54,746 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed1.defibit.io:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:27:54,751 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed1.defibit.io/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:27:54,753 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed1.ninicoin.io:443
+2026-12-16 17:27:56,308 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed1.ninicoin.io:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:27:56,311 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed1.ninicoin.io/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:27:56,313 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-rpc.publicnode.com:443
+2026-12-16 17:27:57,713 | DEBUG    | urllib3.connectionpool | https://bsc-rpc.publicnode.com:443 "POST / HTTP/1.1" 200 37
+2026-12-16 17:27:57,722 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed.binance.org:443
+2026-12-16 17:27:58,900 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed.binance.org:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:27:58,901 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed.binance.org/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:27:58,904 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed1.defibit.io:443
+2026-12-16 17:28:00,336 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed1.defibit.io:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:28:00,337 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed1.defibit.io/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:28:00,340 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed1.ninicoin.io:443
+2026-12-16 17:28:01,638 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed1.ninicoin.io:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:28:01,640 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed1.ninicoin.io/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:28:01,641 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-rpc.publicnode.com:443
+2026-12-16 17:28:02,906 | DEBUG    | urllib3.connectionpool | https://bsc-rpc.publicnode.com:443 "POST / HTTP/1.1" 200 37
+2026-12-16 17:28:02,909 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed.binance.org:443
+2026-12-16 17:28:04,020 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed.binance.org:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:28:04,021 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed.binance.org/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:28:04,022 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed1.defibit.io:443
+2026-12-16 17:28:05,249 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed1.defibit.io:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:28:05,251 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed1.defibit.io/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:28:05,252 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-dataseed1.ninicoin.io:443
+2026-12-16 17:28:06,738 | DEBUG    | urllib3.connectionpool | https://bsc-dataseed1.ninicoin.io:443 "POST / HTTP/1.1" 200 75
+2026-12-16 17:28:06,741 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed1.ninicoin.io/: BSC RPC error (eth_getLogs): limit exceeded
+2026-12-16 17:28:06,743 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-rpc.publicnode.com:443
+2026-12-16 17:28:07,725 | DEBUG    | urllib3.connectionpool | https://bsc-rpc.publicnode.com:443 "POST / HTTP/1.1" 200 37
