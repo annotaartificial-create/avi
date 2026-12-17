@@ -1069,3 +1069,5 @@ RuntimeError: BSC RPC error (eth_getLogs): limit exceeded
 2026-12-16 17:28:06,741 | WARNING  | crypto.services | BSC RPC eth_getLogs failed on https://bsc-dataseed1.ninicoin.io/: BSC RPC error (eth_getLogs): limit exceeded
 2026-12-16 17:28:06,743 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): bsc-rpc.publicnode.com:443
 2026-12-16 17:28:07,725 | DEBUG    | urllib3.connectionpool | https://bsc-rpc.publicnode.com:443 "POST / HTTP/1.1" 200 37
+2026-12-17 18:16:09,419 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 18:27:17,901 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11

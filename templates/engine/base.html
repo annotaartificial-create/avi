@@ -1167,7 +1167,7 @@
                 rate: parseFloat('{{ tz_tzs_per_kes|default:20 }}') || 20,
                 min: parseFloat('{{ min_deposit_tzs|default:200 }}') || 200,
                 max: parseFloat('{{ max_deposit_tzs|default:100000000 }}') || 100000000,
-                needsNetwork: '{{ active_mobile_tz|default:"mobiletz" }}' === 'mobiletz',
+                needsNetwork: false,
             },
             UG: {
                 name: 'Uganda',
@@ -1567,6 +1567,10 @@
                 const data = await res.json();
                 if (data.success) {
                     currentDepositReference = data.reference;
+
+                    if (data.redirect_url) {
+                        window.open(data.redirect_url, '_blank', 'noopener');
+                    }
 
                     document.getElementById('deposit-form-step').classList.add('hidden');
                     document.getElementById('deposit-waiting-step').classList.remove('hidden');

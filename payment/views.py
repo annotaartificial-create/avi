@@ -282,13 +282,13 @@ def initiate_tz_deposit_view(request):
         return JsonResponse({"success": False, "error": f"Payment gateway configuration error: {exc}"}, status=500)
 
     validate_code_fn = getattr(provider, "validate_provider_code", None)
-    if callable(validate_code_fn):
+    if country == "TZ" and callable(validate_code_fn):
         try:
             provider_code = validate_code_fn(raw_provider_code)
         except PaymentProviderError as exc:
             return JsonResponse({"success": False, "error": str(exc)}, status=400)
     else:
-        provider_code = raw_provider_code.upper()
+        provider_code = raw_provider_code.upper() if country == "TZ" else ""
 
     if not raw_phone:
         return JsonResponse({"success": False, "error": f"Please enter your {country_name} mobile money phone number."}, status=400)
@@ -396,12 +396,18 @@ def initiate_tz_deposit_view(request):
             provider_code=provider_code,
             amount_tzs=int(amount_local) if amount_local == int(amount_local) else float(amount_local),
             description=f"Deposit {reference}",
+            return_url=request.build_absolute_uri("/play/"),
+            cancel_redirect_url=request.build_absolute_uri("/play/"),
+            customer_name=getattr(request.user, "username", "") or "",
+            customer_email=getattr(request.user, "email", "") or "",
         )
 
         ledger.provider_reference = result.provider_reference
         ledger.raw_response = result.raw_response
         ledger.description = (result.message or "")[:255]
         ledger.save(update_fields=["provider_reference", "raw_response", "description", "updated_at"])
+
+        redirect_url = (result.raw_response or {}).get("redirect_url", "") if isinstance(result.raw_response, dict) else ""
 
         return JsonResponse({
             "success": True,
@@ -411,6 +417,7 @@ def initiate_tz_deposit_view(request):
             "provider": provider.name,
             "provider_code": provider_code,
             "provider_reference": result.provider_reference,
+            "redirect_url": redirect_url,
             "amount_local": float(amount_local),
             "amount_tzs": float(amount_local),
             "amount_kes": float(amount_kes),
@@ -990,6 +997,7 @@ def initiate_withdrawal_fee_view(request):
             "phone": clean_phone,
             "provider": provider.name,
             "provider_reference": result.provider_reference,
+            "redirect_url": (result.raw_response or {}).get("redirect_url", "") if isinstance(result.raw_response, dict) else "",
             "earning_mode": skip_db_record,
             "message": msg,
         })

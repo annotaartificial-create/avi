@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import logging
 import os
@@ -23,16 +25,33 @@ logger = logging.getLogger(__name__)
 
 class MobileTzProvider(BasePaymentProvider):
     """
-    OptimaPayBridge Tanzania Mobile Money payment adapter.
-    Supports VODACOM, YAS, AIRTEL, and HALOTEL collections in TZS:
-    - POST /api/v2/godigital/tz/collect
-    - GET  /api/v2/godigital/tz/status/{identifier}
+    OptimaPayBridge Global API v2.0 payment adapter:
+    - Create Payment: POST /api/v2/jjuma/create
+    - Verify / Status: GET /api/v2/jjuma/status/{transactionId}
+    Supports Tanzania (TZS), Uganda (UGX), Kenya (KES), and other Global API v2.0 corridors.
     """
 
     name = "mobiletz"
-    SUPPORTED_PROVIDERS = ("VODACOM", "YAS", "AIRTEL", "HALOTEL")
-    PHONE_REGEX = re.compile(r"^255[67][0-9]{8}$")
-    MAX_AMOUNT_TZS = Decimal("100000000")
+    COUNTRY_CURRENCIES = {
+        "TZ": "TZS",
+        "UG": "UGX",
+        "KE": "KES",
+        "RW": "RWF",
+        "NG": "NGN",
+        "GH": "GHS",
+        "ZA": "ZAR",
+        "US": "USD",
+        "GB": "GBP",
+    }
+    COUNTRY_DIALS = {
+        "TZ": "255",
+        "UG": "256",
+        "KE": "254",
+        "RW": "250",
+        "NG": "234",
+        "GH": "233",
+        "ZA": "27",
+    }
     PAID_STATUSES = frozenset({
         "COMPLETED", "COMPLETE", "SUCCESS", "SUCCESSFUL", "SUCCEEDED",
         "PAID", "CONFIRMED", "SETTLED", "APPROVED",
@@ -60,10 +79,13 @@ class MobileTzProvider(BasePaymentProvider):
             getattr(settings, "MOBILETZ_CALLBACK_URL", "").strip()
             or os.getenv("MOBILETZ_CALLBACK_URL", "").strip()
         )
+        callback_secret = (
+            getattr(settings, "OPB_CALLBACK_SECRET", "").strip()
+            or os.getenv("OPB_CALLBACK_SECRET", "").strip()
+        )
 
         if not api_key:
             raise PaymentProviderError("MOBILETZ_API_KEY is missing or not configured in settings/.env")
-
         if not api_secret:
             raise PaymentProviderError("MOBILETZ_API_SECRET is missing or not configured in settings/.env")
 
@@ -72,61 +94,49 @@ class MobileTzProvider(BasePaymentProvider):
             "api_secret": api_secret,
             "base_url": base_url,
             "callback_url": callback_url,
+            "callback_secret": callback_secret,
         }
 
     @classmethod
     def normalize_phone(cls, phone: str, country: str = "TZ") -> str:
         """
-        Normalize Tanzania phone numbers to international format 255[67]XXXXXXXX.
-        Accepts 2557XXXXXXXX, +2557XXXXXXXX, 07XXXXXXXX, 06XXXXXXXX, or 9-digit 7XXXXXXXX/6XXXXXXXX.
+        Normalize phone number to international digits-only format without '+'.
+        Supports TZ (+255), UG (+256), KE (+254), etc.
         """
-        if str(country or "TZ").strip().upper() != "TZ":
-            raise PaymentProviderError("The mobiletz provider only supports Tanzania (TZ).")
+        iso = str(country or "TZ").strip().upper()
+        dial = cls.COUNTRY_DIALS.get(iso, "255")
         digits = "".join(c for c in str(phone or "") if c.isdigit())
-        if digits.startswith("0") and len(digits) == 10:
-            digits = "255" + digits[1:]
-        elif len(digits) == 9 and digits[0] in ("6", "7"):
-            digits = "255" + digits
 
-        if not cls.PHONE_REGEX.match(digits):
+        if digits.startswith("0") and len(digits) >= 9:
+            digits = dial + digits[1:]
+        elif len(digits) == 9 and digits[0] in ("6", "7", "1"):
+            digits = dial + digits
+
+        if iso == "TZ" and not re.match(r"^255[67][0-9]{8}$", digits):
             raise PaymentProviderError(
                 "Please provide a valid Tanzania phone number (e.g. 2557XXXXXXXX or 07XXXXXXXX)."
             )
-        return digits
-
-    @classmethod
-    def validate_provider_code(cls, provider_code: str) -> str:
-        """Validate that providerCode is one of VODACOM, YAS, AIRTEL, or HALOTEL."""
-        code = str(provider_code or "").strip().upper()
-        if code not in cls.SUPPORTED_PROVIDERS:
-            supported = ", ".join(cls.SUPPORTED_PROVIDERS)
+        if iso == "UG" and not re.match(r"^256[37][0-9]{8}$", digits):
             raise PaymentProviderError(
-                f"Please select a valid Tanzania mobile network ({supported})."
+                "Please provide a valid Uganda phone number (e.g. 2567XXXXXXXX or 07XXXXXXXX)."
             )
-        return code
+        if len(digits) < 9:
+            raise PaymentProviderError("Please provide a valid phone number.")
+        return digits
 
     @staticmethod
     def _extract_error_message(data: dict[str, Any], status_code: int) -> str:
-        """Extract human-readable error message from OptimaPayBridge / Laravel error responses."""
         if not isinstance(data, dict):
-            return f"Tanzania Mobile Money error (HTTP {status_code})"
-
+            return f"OptimaPayBridge error (HTTP {status_code})"
+        msg = data.get("message") or data.get("error") or data.get("detail")
         errors = data.get("errors")
-        if isinstance(errors, dict):
-            for field_errors in errors.values():
-                if isinstance(field_errors, list) and field_errors:
-                    return str(field_errors[0])
-                if isinstance(field_errors, str) and field_errors.strip():
-                    return field_errors.strip()
-
-        return (
-            str(
-                data.get("message")
-                or data.get("error")
-                or data.get("error_message")
-                or f"Tanzania Mobile Money error (HTTP {status_code})"
-            ).strip()
-        )
+        if isinstance(errors, dict) and errors:
+            first_err = next(iter(errors.values()))
+            if isinstance(first_err, list) and first_err:
+                msg = f"{msg}: {first_err[0]}" if msg else str(first_err[0])
+            elif first_err:
+                msg = f"{msg}: {first_err}" if msg else str(first_err)
+        return str(msg or f"OptimaPayBridge error (HTTP {status_code})").strip()
 
     def initiate_deposit(
         self,
@@ -136,27 +146,32 @@ class MobileTzProvider(BasePaymentProvider):
         amount_kes: int,
         amount_usd: Decimal,
         callback_url: str = "",
-        provider_code: str = "",
+        country: str = "TZ",
         amount_tzs: int | float | Decimal | None = None,
         description: str = "",
+        return_url: str = "",
+        cancel_redirect_url: str = "",
+        customer_name: str = "",
+        customer_email: str = "",
         **kwargs: Any,
     ) -> DepositInitiateResult:
         """
-        Initiate a Tanzania mobile-money collection:
-        POST https://global.optimapaybridge.co.ke/api/v2/godigital/tz/collect
+        Initiate a Global API v2.0 payment:
+        POST https://global.optimapaybridge.co.ke/api/v2/jjuma/create
         """
         creds = self._get_credentials()
-        valid_provider_code = self.validate_provider_code(provider_code)
-        clean_phone = self.normalize_phone(phone)
+        iso = str(country or "TZ").strip().upper()
+        currency = self.COUNTRY_CURRENCIES.get(iso, "TZS")
+        clean_phone = self.normalize_phone(phone, country=iso)
 
         raw_amount = amount_tzs if amount_tzs is not None else amount_kes
         try:
             amount_dec = Decimal(str(raw_amount))
         except Exception as exc:
-            raise PaymentProviderError("Invalid TZS deposit amount.") from exc
+            raise PaymentProviderError("Invalid deposit amount.") from exc
 
-        if amount_dec <= 0 or amount_dec > self.MAX_AMOUNT_TZS:
-            raise PaymentProviderError("Amount must be greater than 0 and no greater than 100,000,000 TZS.")
+        if amount_dec <= 0:
+            raise PaymentProviderError("Amount must be greater than zero.")
 
         api_amount: int | float = int(amount_dec) if amount_dec == int(amount_dec) else float(amount_dec)
         clean_ref = str(reference or "").strip()[:100]
@@ -164,14 +179,21 @@ class MobileTzProvider(BasePaymentProvider):
         effective_callback = (callback_url or creds["callback_url"]).strip()[:255]
 
         payload: dict[str, Any] = {
-            "providerCode": valid_provider_code,
-            "phone": clean_phone,
             "amount": api_amount,
+            "currency": currency,
+            "payment_method": "auto",
+            "phone": f"+{clean_phone}" if not str(clean_phone).startswith("+") else clean_phone,
+            "description": clean_desc,
+            "idempotency_key": clean_ref,
         }
-        if clean_ref:
-            payload["reference"] = clean_ref
-        if clean_desc:
-            payload["description"] = clean_desc
+        if customer_name:
+            payload["customer_name"] = str(customer_name).strip()[:120]
+        if customer_email:
+            payload["customer_email"] = str(customer_email).strip()[:150]
+        if return_url:
+            payload["return_url"] = str(return_url).strip()[:255]
+        if cancel_redirect_url:
+            payload["cancel_redirect_url"] = str(cancel_redirect_url).strip()[:255]
         if effective_callback:
             payload["callback_url"] = effective_callback
 
@@ -182,11 +204,12 @@ class MobileTzProvider(BasePaymentProvider):
             "Content-Type": "application/json",
         }
 
-        url = f"{creds['base_url']}/api/v2/godigital/tz/collect"
+        url = f"{creds['base_url']}/api/v2/jjuma/create"
 
         logger.info(
-            "MobileTz initiate_deposit: providerCode=%s, phone=%s, amount_tzs=%s, ref=%s",
-            valid_provider_code,
+            "OptimaPay Global v2 create: country=%s, currency=%s, phone=%s, amount=%s, ref=%s",
+            iso,
+            currency,
             clean_phone,
             api_amount,
             clean_ref,
@@ -195,43 +218,60 @@ class MobileTzProvider(BasePaymentProvider):
         try:
             resp = requests.post(url, json=payload, headers=headers, timeout=30)
         except requests.RequestException as exc:
-            logger.error("MobileTz collect request failed: %s", exc)
-            raise PaymentProviderError(f"Tanzania Mobile Money network error: {exc}") from exc
+            logger.error("OptimaPay Global v2 create failed: %s", exc)
+            raise PaymentProviderError(f"Global payment network error: {exc}") from exc
 
         try:
             data = resp.json()
         except ValueError:
-            logger.error("MobileTz returned non-JSON response (%s): %s", resp.status_code, resp.text[:300])
+            logger.error("OptimaPay Global v2 non-JSON response (%s): %s", resp.status_code, resp.text[:300])
             raise PaymentProviderError(
-                f"Tanzania Mobile Money returned invalid response (HTTP {resp.status_code})",
+                f"Global payment returned invalid response (HTTP {resp.status_code})",
                 code=str(resp.status_code),
             )
 
-        if resp.status_code not in (200, 201, 202) or not data.get("success"):
+        if resp.status_code >= 400 or not data.get("ok", data.get("success", False)):
             err_msg = self._extract_error_message(data, resp.status_code)
-            logger.error("MobileTz collection rejected (%s): %s", resp.status_code, data)
+            logger.error("OptimaPay Global v2 rejected (%s): %s", resp.status_code, data)
             raise PaymentProviderError(err_msg, code=str(resp.status_code), payload=data)
 
         tx_data = data.get("data") if isinstance(data.get("data"), dict) else data
-        transaction_id = str(tx_data.get("transaction_id") or "").strip()
-        gd_reference = str(tx_data.get("reference") or "").strip()
-        status_val = str(tx_data.get("status") or "PENDING").strip().upper()
+        transaction_id = str(
+            tx_data.get("transaction_id")
+            or tx_data.get("id")
+            or data.get("transaction_id")
+            or ""
+        ).strip()
+        opb_reference = str(
+            tx_data.get("reference")
+            or data.get("reference")
+            or clean_ref
+        ).strip()
+        checkout_url = str(
+            tx_data.get("checkout_url")
+            or tx_data.get("redirect_url")
+            or tx_data.get("payment_url")
+            or tx_data.get("url")
+            or data.get("checkout_url")
+            or data.get("redirect_url")
+            or data.get("payment_url")
+            or ""
+        ).strip()
 
-        if status_val in ("FAILED", "REJECTED", "CANCELLED", "CANCELED"):
-            err_msg = str(data.get("message") or f"Payment request was {status_val.lower()}.").strip()
-            raise PaymentProviderError(err_msg, code=status_val, payload=data)
+        provider_ref = transaction_id or opb_reference
+        if checkout_url and isinstance(data, dict) and not data.get("redirect_url"):
+            data["redirect_url"] = checkout_url
 
-        provider_ref = gd_reference or transaction_id
         message = str(
             data.get("message")
-            or f"Payment request sent to {clean_phone} ({valid_provider_code}). Confirm the prompt on your phone."
+            or f"Payment checkout created for {clean_phone} ({currency}). Complete payment to confirm."
         ).strip()
 
         return DepositInitiateResult(
             success=True,
             reference=reference,
             provider_reference=provider_ref,
-            resource_location=transaction_id or gd_reference,
+            resource_location=transaction_id or opb_reference,
             message=message,
             raw_response=data,
         )
@@ -244,194 +284,155 @@ class MobileTzProvider(BasePaymentProvider):
         provider_reference: str = "",
     ) -> TransactionStatusResult:
         """
-        Query OptimaPayBridge for Tanzania transaction status:
-        GET /api/v2/godigital/tz/status/{identifier}
+        Query OptimaPayBridge Global API v2.0 for transaction status:
+        GET /api/v2/jjuma/status/{transactionId}
         """
         creds = self._get_credentials()
+        identifier = (resource_location or provider_reference or reference or "").strip()
+        if not identifier:
+            raise PaymentProviderError("Missing transaction identifier for status query.")
+
+        url = f"{creds['base_url']}/api/v2/jjuma/status/{identifier}"
         headers = {
             "X-API-KEY": creds["api_key"],
             "X-API-SECRET": creds["api_secret"],
             "Accept": "application/json",
         }
 
-        candidates: list[str] = []
-        for cand in (provider_reference, resource_location, reference):
-            cand_str = str(cand or "").strip()
-            if cand_str and cand_str not in candidates:
-                candidates.append(cand_str)
-
-        if not candidates:
-            raise PaymentProviderError("A valid transaction ID or reference is required to query MobileTz status.")
-
-        data: dict[str, Any] = {}
-        last_http_code = 200
-
-        for identifier in candidates:
-            url = f"{creds['base_url']}/api/v2/godigital/tz/status/{identifier}"
-            try:
-                resp = requests.get(url, headers=headers, timeout=25)
-                last_http_code = resp.status_code
-            except requests.RequestException as exc:
-                logger.error("MobileTz status query network error for %s: %s", identifier, exc)
-                continue
-
-            logger.info("MobileTz status response [%s] for %s: %s", resp.status_code, identifier, resp.text[:500])
-
-            if resp.status_code == 404:
-                continue
-
-            if resp.status_code in (401, 403):
-                try:
-                    err_data = resp.json()
-                except ValueError:
-                    err_data = {}
-                raise PaymentProviderError(
-                    self._extract_error_message(err_data, resp.status_code),
-                    code=str(resp.status_code),
-                    payload=err_data if isinstance(err_data, dict) else {},
-                )
-
-            try:
-                resp_json = resp.json()
-            except ValueError:
-                continue
-
-            if resp.status_code in (200, 201, 202) and isinstance(resp_json, dict):
-                data = resp_json
-                break
-
-        if not data:
+        try:
+            resp = requests.get(url, headers=headers, timeout=20)
+        except requests.RequestException as exc:
+            logger.warning("OptimaPay Global v2 status check error for %s: %s", identifier, exc)
             return TransactionStatusResult(
                 status="pending",
-                provider_reference=provider_reference or resource_location,
-                reason=f"Transaction is still processing (HTTP {last_http_code}). Please wait a moment and click Check Status again.",
-                raw_response={"status_code": last_http_code, "note": "Transaction not yet found or awaiting confirmation"},
+                provider_reference=provider_reference or identifier,
+                reason=f"Network error checking status: {exc}",
+            )
+
+        try:
+            data = resp.json()
+        except ValueError:
+            return TransactionStatusResult(
+                status="pending",
+                provider_reference=provider_reference or identifier,
+                reason=f"Invalid JSON from status endpoint (HTTP {resp.status_code}).",
+            )
+
+        if resp.status_code >= 400:
+            return TransactionStatusResult(
+                status="pending",
+                provider_reference=provider_reference or identifier,
+                reason=self._extract_error_message(data, resp.status_code),
+                raw_response=data if isinstance(data, dict) else {},
             )
 
         tx_data = data.get("data") if isinstance(data.get("data"), dict) else data
-        if isinstance(tx_data.get("transaction"), dict):
-            tx_data = tx_data["transaction"]
-
         raw_status = str(
             tx_data.get("status")
-            or tx_data.get("transaction_status")
-            or tx_data.get("payment_status")
-            or tx_data.get("state")
             or data.get("status")
+            or tx_data.get("payment_status")
             or ""
         ).strip().upper()
-        is_paid_flag = tx_data.get("paid") is True or data.get("paid") is True
-        tx_ref = str(tx_data.get("reference") or provider_reference or "").strip()
-        tx_id = str(tx_data.get("transaction_id") or tx_data.get("id") or "").strip()
+        tx_id = str(
+            tx_data.get("transaction_id")
+            or tx_data.get("id")
+            or provider_reference
+            or identifier
+        ).strip()
         receipt = str(
-            tx_data.get("receipt_number")
-            or tx_data.get("mpesa_receipt")
-            or tx_data.get("provider_reference")
-            or tx_ref
+            tx_data.get("mpesa_receipt_number")
+            or tx_data.get("receipt_number")
+            or tx_data.get("receipt")
+            or tx_data.get("reference")
             or tx_id
         ).strip()
-        reason = str(
-            tx_data.get("reason")
-            or tx_data.get("result_desc")
-            or tx_data.get("status_description")
-            or data.get("message")
-            or f"Status: {raw_status or 'PENDING'}"
-        ).strip()
 
-        if is_paid_flag or raw_status in self.PAID_STATUSES:
+        if raw_status in self.PAID_STATUSES:
             return TransactionStatusResult(
                 status="paid",
-                provider_reference=tx_ref or tx_id,
-                receipt_number=receipt or tx_ref or tx_id,
-                reason="Payment confirmed via Tanzania Mobile Money status query",
+                provider_reference=tx_id,
+                receipt_number=receipt,
+                reason="Payment confirmed",
                 raw_response=data,
             )
 
         if raw_status in self.FAILED_STATUSES:
             return TransactionStatusResult(
                 status="rejected",
-                provider_reference=tx_ref or tx_id,
-                receipt_number=receipt,
-                reason=reason or f"Payment {raw_status.lower()}",
+                provider_reference=tx_id,
+                reason=str(tx_data.get("message") or data.get("message") or f"Payment {raw_status.lower()}."),
                 raw_response=data,
             )
 
         return TransactionStatusResult(
             status="pending",
-            provider_reference=tx_ref or tx_id,
-            receipt_number=receipt,
-            reason=reason or "Waiting for mobile money confirmation...",
+            provider_reference=tx_id,
+            reason=str(tx_data.get("message") or data.get("message") or "Transaction is still pending."),
             raw_response=data,
         )
 
-    def parse_webhook(
-        self,
-        *,
-        raw_body: bytes | str | dict,
-        headers: dict | None = None,
-    ) -> WebhookParseResult:
-        """Parse incoming OptimaPayBridge Tanzania callback payload."""
-        if isinstance(raw_body, dict):
-            payload: dict[str, Any] = raw_body
-        elif not raw_body:
-            payload = {}
-        else:
-            try:
-                body_str = raw_body.decode("utf-8") if isinstance(raw_body, bytes) else str(raw_body)
-                payload = json.loads(body_str) if body_str.strip() else {}
-            except Exception as exc:
-                raise PaymentProviderError(f"Could not parse MobileTz webhook JSON: {exc}") from exc
+    def parse_webhook(self, request_body: bytes, headers: dict[str, str]) -> WebhookParseResult:
+        """
+        Parse OptimaPayBridge Global API v2.0 signed callback (X-OPB-Signature).
+        """
+        creds = self._get_credentials()
+        shared_secret = creds.get("callback_secret", "")
+        if shared_secret:
+            sig = str(
+                headers.get("X-OPB-Signature")
+                or headers.get("x-opb-signature")
+                or headers.get("HTTP_X_OPB_SIGNATURE")
+                or ""
+            ).strip().lower()
+            expected = hmac.new(
+                shared_secret.encode("utf-8"),
+                request_body,
+                hashlib.sha256,
+            ).hexdigest().lower()
+            if not sig or not hmac.compare_digest(expected, sig):
+                raise PaymentProviderError("Invalid X-OPB-Signature on webhook.")
 
-        tx_data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+        try:
+            payload = json.loads(request_body.decode("utf-8"))
+        except Exception as exc:
+            raise PaymentProviderError("Invalid webhook JSON payload") from exc
 
-        client_ref = str(
-            tx_data.get("client_reference")
-            or payload.get("client_reference")
-            or tx_data.get("external_reference")
-            or tx_data.get("reference")
+        data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+        raw_status = str(data.get("status") or payload.get("status") or "").strip().upper()
+        event_name = str(payload.get("event") or "").strip().lower()
+
+        reference = str(
+            data.get("idempotency_key")
+            or data.get("client_reference")
+            or data.get("reference")
             or payload.get("reference")
             or ""
         ).strip()
-
         provider_ref = str(
-            tx_data.get("reference")
-            or tx_data.get("transaction_id")
+            data.get("transaction_id")
+            or data.get("reference")
             or payload.get("transaction_id")
             or ""
         ).strip()
-
         receipt = str(
-            tx_data.get("receipt_number")
-            or tx_data.get("provider_reference")
+            data.get("mpesa_receipt_number")
+            or data.get("receipt_number")
+            or data.get("receipt")
             or provider_ref
         ).strip()
 
-        status_text = str(
-            tx_data.get("status")
-            or tx_data.get("transaction_status")
-            or tx_data.get("payment_status")
-            or payload.get("status")
-            or ""
-        ).strip().upper()
-        reason = str(
-            tx_data.get("reason")
-            or tx_data.get("result_desc")
-            or payload.get("message")
-            or f"Status: {status_text or 'PENDING'}"
-        ).strip()
-
-        if tx_data.get("paid") is True or payload.get("paid") is True or status_text in self.PAID_STATUSES:
-            normalized_status = "paid"
-        elif status_text in self.FAILED_STATUSES:
-            normalized_status = "rejected"
+        if raw_status in self.PAID_STATUSES or event_name in ("payment.successful", "payment.success"):
+            norm_status = "paid"
+        elif raw_status in self.FAILED_STATUSES or event_name in ("payment.failed", "payment.cancelled"):
+            norm_status = "rejected"
         else:
-            normalized_status = "pending"
+            norm_status = "pending"
 
         return WebhookParseResult(
-            reference=client_ref,
-            status=normalized_status,
+            status=norm_status,
+            reference=reference,
             provider_reference=provider_ref,
-            receipt_number=receipt or provider_ref,
-            reason=reason,
+            receipt_number=receipt,
+            reason=str(data.get("message") or payload.get("message") or ""),
             raw_response=payload,
         )
