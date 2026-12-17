@@ -1071,3 +1071,543 @@ RuntimeError: BSC RPC error (eth_getLogs): limit exceeded
 2026-12-16 17:28:07,725 | DEBUG    | urllib3.connectionpool | https://bsc-rpc.publicnode.com:443 "POST / HTTP/1.1" 200 37
 2026-12-17 18:16:09,419 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
 2026-12-17 18:27:17,901 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 18:40:49,955 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-17 18:41:12,150 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 18:43:13,169 | INFO     | django.utils.autoreload | C:\Users\Admin\Desktop\avi\payment\views.py changed, reloading.
+2026-12-17 18:43:15,754 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-17 18:43:16,772 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 18:44:13,587 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 18:45:08,062 | INFO     | django.server | "GET / HTTP/1.1" 200 37533
+2026-12-17 18:45:09,376 | INFO     | django.server | "GET /media/site/logos/Logo_j72YrlH.png HTTP/1.1" 200 69896
+2026-12-17 18:45:09,425 | INFO     | django.server | "GET /static/images/hero.png HTTP/1.1" 200 55310
+2026-12-17 18:45:13,719 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:45:13,724 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:45:37,044 | INFO     | django.server | "GET /auth/login/ HTTP/1.1" 200 12906
+2026-12-17 18:45:39,629 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:45:39,678 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:46:04,026 | INFO     | django.server | "POST /auth/login/?next=engine:game HTTP/1.1" 302 0
+2026-12-17 18:46:09,390 | INFO     | django.server | "GET /play/ HTTP/1.1" 200 195580
+2026-12-17 18:46:21,098 | INFO     | django.server | "GET /static/audio/aviator_propeller.wav?v=4 HTTP/1.1" 200 352844
+2026-12-17 18:46:21,593 | INFO     | django.server | "GET /static/audio/aviator_theme.wav?v=4 HTTP/1.1" 200 1411244
+2026-12-17 18:46:32,557 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1836
+2026-12-17 18:46:47,586 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:46:47,587 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:46:52,556 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1829
+2026-12-17 18:46:56,496 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1828
+2026-12-17 18:47:24,671 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:47:24,672 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:47:34,585 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2722
+2026-12-17 18:47:35,353 | INFO     | payment.providers.mobiletz | OptimaPay Global v2 create: country=TZ, currency=TZS, phone=255726855021, amount=10000, ref=DEP-TZ-20261217154734-1-1D3D
+2026-12-17 18:47:35,693 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 18:47:38,667 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "POST /api/v2/jjuma/create HTTP/1.1" 401 None
+2026-12-17 18:47:38,668 | ERROR    | payment.providers.mobiletz | OptimaPay Global v2 rejected (401): {'success': False, 'message': 'Invalid or inactive API credentials.'}
+2026-12-17 18:47:38,668 | WARNING  | payment.views | Tanzania payment initiation rejected for ref DEP-TZ-20261217154734-1-1D3D: Invalid or inactive API credentials.
+2026-12-17 18:47:39,308 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
+2026-12-17 18:47:39,309 | WARNING  | django.server | "POST /payment/deposit/tz/initiate/ HTTP/1.1" 400 67
+2026-12-17 18:47:45,136 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2720
+2026-12-17 18:48:16,152 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:48:16,153 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:48:18,553 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2368
+2026-12-17 18:48:29,398 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2366
+2026-12-17 18:48:30,481 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-17 18:48:43,248 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2005
+2026-12-17 18:48:48,615 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2006
+2026-12-17 18:49:02,502 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2004
+2026-12-17 18:49:06,529 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1831
+2026-12-17 18:49:17,679 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1827
+2026-12-17 18:49:22,762 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2187
+2026-12-17 18:49:34,295 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-17 18:49:59,261 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2184
+2026-12-17 18:50:11,127 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2182
+2026-12-17 18:50:31,931 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1827
+2026-12-17 18:50:43,396 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1825
+2026-12-17 18:50:48,244 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2367
+2026-12-17 18:50:59,689 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2365
+2026-12-17 18:51:04,313 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2011
+2026-12-17 18:51:17,146 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2010
+2026-12-17 18:52:00,467 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:52:00,471 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:52:05,792 | ERROR    | django.request | Internal Server Error: /play/api/state/
+Traceback (most recent call last):
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\views\decorators\http.py", line 63, in inner
+    return func(request, *args, **kwargs)
+  File "C:\Users\Admin\Desktop\avi\engine\views.py", line 26, in api_game_state
+    active_round = EngineService.get_or_advance_current_round()
+  File "C:\Users\Admin\Desktop\avi\engine\services.py", line 74, in get_or_advance_current_round
+    round_locked.save(update_fields=['status', 'crashed_at'])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\models\base.py", line 904, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\models\base.py", line 996, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\models\base.py", line 1142, in _save_table
+    results = self._do_update(
+        base_qs,
+    ...<5 lines>...
+        returning_fields,
+    )
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\models\base.py", line 1246, in _do_update
+    return filtered._update(values, returning_fields)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\models\query.py", line 1473, in _update
+    return query.get_compiler(self.db).execute_returning_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 2168, in execute_returning_sql
+    row_count = self.execute_sql(ROW_COUNT)
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 2139, in execute_sql
+    row_count = super().execute_sql(result_type)
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1643, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\avi\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: database is locked
+2026-12-17 18:52:07,183 | ERROR    | django.server | "GET /play/api/state/ HTTP/1.1" 500 184091
+2026-12-17 18:52:12,468 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2365
+2026-12-17 18:52:29,134 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2363
+2026-12-17 18:52:45,796 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2718
+2026-12-17 18:52:57,013 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2716
+2026-12-17 18:53:06,907 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1836
+2026-12-17 18:53:23,589 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1834
+2026-12-17 18:53:30,480 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2731
+2026-12-17 18:53:43,214 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2729
+2026-12-17 18:54:13,215 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:54:13,217 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:54:22,039 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-17 18:54:32,557 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-17 18:54:47,523 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2190
+2026-12-17 18:54:57,803 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-17 18:55:00,266 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2720
+2026-12-17 18:55:11,374 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2717
+2026-12-17 18:56:06,950 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-17 18:56:26,985 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 18:56:34,014 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2010
+2026-12-17 18:56:49,305 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2008
+2026-12-17 18:56:55,222 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2362
+2026-12-17 18:56:57,418 | INFO     | payment.providers.mobiletz | OptimaPay Global v2 create: country=TZ, currency=TZS, phone=255726855021, amount=10000, ref=DEP-TZ-20261217155657-1-0D8A
+2026-12-17 18:56:57,439 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 18:56:59,121 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "POST /api/v2/jjuma/create HTTP/1.1" 500 None
+2026-12-17 18:56:59,122 | ERROR    | payment.providers.mobiletz | OptimaPay Global v2 rejected (500): {'message': 'Server Error'}
+2026-12-17 18:56:59,123 | WARNING  | payment.views | Tanzania payment initiation rejected for ref DEP-TZ-20261217155657-1-0D8A: Server Error
+2026-12-17 18:56:59,220 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
+2026-12-17 18:56:59,221 | WARNING  | django.server | "POST /payment/deposit/tz/initiate/ HTTP/1.1" 400 43
+2026-12-17 18:57:05,563 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2361
+2026-12-17 18:57:14,266 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:57:14,267 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:57:17,979 | WARNING  | django.request | Not Found: /.well-known/appspecific/com.chrome.devtools.json
+2026-12-17 18:57:17,980 | WARNING  | django.server | "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 5174
+2026-12-17 18:57:35,616 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2184
+2026-12-17 18:57:35,665 | WARNING  | django.request | Method Not Allowed (GET): /payment/deposit/tz/initiate/
+2026-12-17 18:57:36,208 | WARNING  | django.server | "GET /payment/deposit/tz/initiate/ HTTP/1.1" 405 0
+2026-12-17 18:57:37,939 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:57:37,940 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:57:46,921 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2181
+2026-12-17 18:57:48,430 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1838
+2026-12-17 18:57:53,601 | INFO     | payment.providers.mobiletz | OptimaPay Global v2 create: country=TZ, currency=TZS, phone=255726855021, amount=10000, ref=DEP-TZ-20261217155752-1-937C
+2026-12-17 18:57:53,604 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 18:57:55,615 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "POST /api/v2/jjuma/create HTTP/1.1" 500 None
+2026-12-17 18:57:55,616 | ERROR    | payment.providers.mobiletz | OptimaPay Global v2 rejected (500): {'message': 'Server Error'}
+2026-12-17 18:57:55,616 | WARNING  | payment.views | Tanzania payment initiation rejected for ref DEP-TZ-20261217155752-1-937C: Server Error
+2026-12-17 18:57:56,881 | WARNING  | django.request | Bad Request: /payment/deposit/tz/initiate/
+2026-12-17 18:57:56,882 | WARNING  | django.server | "POST /payment/deposit/tz/initiate/ HTTP/1.1" 400 43
+2026-12-17 18:57:59,612 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1836
+2026-12-17 18:58:01,495 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2543
+2026-12-17 18:58:12,611 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2541
+2026-12-17 18:58:21,580 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-17 18:58:34,078 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-17 18:58:41,305 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-17 18:58:52,416 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-17 18:59:03,497 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2011
+2026-12-17 18:59:21,221 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-17 18:59:23,884 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 18:59:23,890 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 18:59:27,639 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2732
+2026-12-17 18:59:38,904 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2729
+2026-12-17 19:00:17,088 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-17 19:00:28,504 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-17 19:00:54,187 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2548
+2026-12-17 19:01:05,045 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-17 19:02:05,633 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-17 19:02:32,965 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2186
+2026-12-17 19:02:45,727 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-17 19:03:10,211 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2540
+2026-12-17 19:03:19,067 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1839
+2026-12-17 19:03:51,732 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1838
+2026-12-17 19:04:08,774 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2719
+2026-12-17 19:04:20,447 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 19:04:23,130 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2719
+2026-12-17 19:04:24,907 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2190
+2026-12-17 19:04:25,240 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "POST /api/v2/jjuma/create HTTP/1.1" 500 None
+2026-12-17 19:04:35,425 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-17 19:04:54,555 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 19:04:54,556 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 19:05:06,907 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-17 19:05:18,792 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-17 19:05:27,485 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2371
+2026-12-17 19:05:31,074 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 19:05:33,951 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "POST /api/v2/jjuma/create HTTP/1.1" 500 None
+2026-12-17 19:05:33,954 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 19:05:35,387 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "POST /api/v2/jjuma/create HTTP/1.1" 500 None
+2026-12-17 19:05:38,930 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2369
+2026-12-17 19:05:41,484 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2011
+2026-12-17 19:05:53,313 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-17 19:05:55,465 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-17 19:06:06,507 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2005
+2026-12-17 19:06:32,158 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2368
+2026-12-17 19:06:43,922 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2366
+2026-12-17 19:07:17,172 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2365
+2026-12-17 19:07:27,427 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2363
+2026-12-17 19:07:37,633 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2014
+2026-12-17 19:07:47,900 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2011
+2026-12-17 19:07:57,892 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2717
+2026-12-17 19:08:09,085 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2715
+2026-12-17 19:08:13,774 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2719
+2026-12-17 19:08:25,016 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2718
+2026-12-17 19:08:46,023 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2361
+2026-12-17 19:08:57,394 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2359
+2026-12-17 19:09:02,590 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2537
+2026-12-17 19:09:13,989 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2535
+2026-12-17 19:09:35,357 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2540
+2026-12-17 19:09:46,873 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2538
+2026-12-17 19:09:49,340 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2725
+2026-12-17 19:10:00,435 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2722
+2026-12-17 19:10:08,294 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2361
+2026-12-17 19:10:21,070 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2358
+2026-12-17 19:10:25,756 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 19:10:25,757 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 19:10:39,859 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2541
+2026-12-17 20:42:36,240 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-17 20:43:12,978 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 20:44:13,684 | INFO     | django.server | "GET / HTTP/1.1" 200 39734
+2026-12-17 20:44:23,694 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 20:44:23,695 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 20:44:51,422 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 20:44:51,423 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 20:51:12,865 | INFO     | django.server | "GET /play/ HTTP/1.1" 200 195580
+2026-12-17 20:51:20,006 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2541
+2026-12-17 20:51:20,481 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 20:51:20,481 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 20:51:22,994 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-17 20:51:23,108 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-17 20:51:31,577 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-17 20:51:36,209 | INFO     | payment.providers.mobiletz | OptimaPay Global v2 create: country=TZ, currency=TZS, phone=255767077058, amount=10000, ref=DEP-TZ-20261217175135-1-5834
+2026-12-17 20:51:36,276 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:51:38,972 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "POST /api/v2/jjuma/create HTTP/1.1" 200 None
+2026-12-17 20:51:39,107 | INFO     | django.server | "POST /payment/deposit/tz/initiate/ HTTP/1.1" 200 470
+2026-12-17 20:51:41,728 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:51:44,238 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:51:44,451 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:51:44,467 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:51:46,710 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:51:46,873 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:51:46,883 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:51:48,538 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:51:48,611 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:51:49,240 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:51:52,960 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:51:53,392 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:51:53,415 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:51:54,947 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:51:55,095 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:51:55,106 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:51:56,512 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:51:56,607 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:51:56,722 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:51:58,470 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:51:58,546 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:51:59,324 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:01,645 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:02,756 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:02,765 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:05,253 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:06,649 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:06,674 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:08,343 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:10,315 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:10,332 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:11,989 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:12,966 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:12,994 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:14,227 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2358
+2026-12-17 20:52:16,390 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:17,998 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:18,009 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:20,486 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:21,652 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:21,676 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:23,360 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:24,528 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:24,554 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:25,726 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2354
+2026-12-17 20:52:26,220 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:27,293 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:27,314 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:29,087 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:30,313 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:30,336 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:32,979 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:34,171 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:34,191 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:52:35,519 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:52:36,669 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:52:46,311 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2183
+2026-12-17 20:52:57,757 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2181
+2026-12-17 20:53:18,945 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2189
+2026-12-17 20:53:30,543 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2187
+2026-12-17 20:54:00,886 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 20:54:00,887 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 20:54:01,883 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2531
+2026-12-17 20:54:13,159 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2529
+2026-12-17 20:54:14,857 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2355
+2026-12-17 20:54:26,154 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2352
+2026-12-17 20:54:27,950 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-17 20:54:39,031 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-17 20:54:51,996 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-17 20:55:03,172 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2003
+2026-12-17 20:55:09,554 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2540
+2026-12-17 20:55:21,037 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2538
+2026-12-17 20:55:51,411 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 20:55:51,412 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 20:55:55,367 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2180
+2026-12-17 20:56:06,628 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2178
+2026-12-17 20:56:14,391 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2187
+2026-12-17 20:56:25,573 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2183
+2026-12-17 20:56:38,358 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2536
+2026-12-17 20:56:49,564 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2534
+2026-12-17 20:56:54,406 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2368
+2026-12-17 20:57:05,871 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2365
+2026-12-17 20:57:08,637 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-17 20:57:19,812 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2540
+2026-12-17 20:57:24,985 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2722
+2026-12-17 20:57:36,123 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2720
+2026-12-17 20:57:51,593 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:57:53,184 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-LSTKIRKW-1797529898 HTTP/1.1" 502 None
+2026-12-17 20:57:54,423 | INFO     | django.server | "GET /payment/deposit/check-status/DEP-TZ-20261217175135-1-5834/ HTTP/1.1" 200 156
+2026-12-17 20:58:23,274 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 20:58:23,274 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 20:58:43,119 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2193
+2026-12-17 20:58:43,752 | INFO     | payment.providers.mobiletz | OptimaPay Global v2 create: country=TZ, currency=TZS, phone=255767077058, amount=10000, ref=DEP-TZ-20261217175843-1-479F
+2026-12-17 20:58:43,754 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:58:46,275 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "POST /api/v2/jjuma/create HTTP/1.1" 200 None
+2026-12-17 20:58:47,466 | INFO     | django.server | "POST /payment/deposit/tz/initiate/ HTTP/1.1" 200 470
+2026-12-17 20:58:50,019 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:58:54,350 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2191
+2026-12-17 20:58:55,136 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:58:56,164 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:58:56,186 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:58:59,655 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:00,634 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:00,666 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:03,132 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:04,370 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:04,389 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:06,808 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:07,803 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:07,832 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:09,479 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:10,578 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:10,647 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:12,253 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:13,263 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:13,295 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:15,000 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:16,266 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:16,285 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:17,970 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:19,078 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:19,086 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:21,760 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:22,731 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:22,751 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:24,421 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:25,595 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:25,618 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:27,499 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:28,647 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:28,670 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:31,077 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:32,313 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:32,322 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:35,588 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:36,880 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:36,901 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:39,794 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:40,831 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:40,846 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:42,444 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:43,494 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:43,514 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:45,949 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2547
+2026-12-17 20:59:46,233 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:47,585 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:47,612 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:50,345 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:51,466 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:51,479 | DEBUG    | urllib3.connectionpool | Starting new HTTPS connection (1): global.optimapaybridge.co.ke:443
+2026-12-17 20:59:54,220 | DEBUG    | urllib3.connectionpool | https://global.optimapaybridge.co.ke:443 "GET /api/v2/jjuma/status/OPB-4VXS5OPR-1797530326 HTTP/1.1" 502 None
+2026-12-17 20:59:55,371 | INFO     | django.server | "GET /payment/deposit/status/DEP-TZ-20261217175843-1-479F/ HTTP/1.1" 200 156
+2026-12-17 20:59:57,111 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2545
+2026-12-17 21:00:13,443 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2366
+2026-12-17 21:00:24,828 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2364
+2026-12-17 21:00:29,734 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2190
+2026-12-17 21:00:41,216 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-17 21:00:55,738 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2719
+2026-12-17 21:01:07,540 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2718
+2026-12-17 21:01:35,581 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2724
+2026-12-17 21:01:46,742 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2722
+2026-12-17 21:01:59,874 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2182
+2026-12-17 21:02:11,019 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2179
+2026-12-17 21:02:15,953 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1833
+2026-12-17 21:02:27,150 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1830
+2026-12-17 21:02:28,325 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2019
+2026-12-17 21:02:39,725 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2017
+2026-12-17 21:03:09,940 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 21:03:09,941 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 21:03:17,198 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1828
+2026-12-17 21:03:28,411 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1826
+2026-12-17 21:03:33,321 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1829
+2026-12-17 21:03:44,524 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1827
+2026-12-17 21:03:45,877 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2186
+2026-12-17 21:03:57,245 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2184
+2026-12-17 21:04:04,116 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1830
+2026-12-17 21:04:15,681 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1828
+2026-12-17 21:04:22,445 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2191
+2026-12-17 21:04:33,667 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2189
+2026-12-17 21:05:04,442 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 21:05:04,443 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 21:05:24,262 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2010
+2026-12-17 21:05:35,844 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2006
+2026-12-17 21:06:00,815 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2367
+2026-12-17 21:06:13,077 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2364
+2026-12-17 21:06:35,212 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2176
+2026-12-17 21:06:46,423 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2174
+2026-12-17 21:06:51,500 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2539
+2026-12-17 21:07:02,955 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2537
+2026-12-17 21:07:23,954 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2008
+2026-12-17 21:07:39,110 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2006
+2026-12-17 21:07:44,123 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2362
+2026-12-17 21:07:55,751 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2360
+2026-12-17 21:08:02,213 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2003
+2026-12-17 21:08:13,249 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2001
+2026-12-17 21:08:15,499 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2187
+2026-12-17 21:08:25,848 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-17 21:08:27,052 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-17 21:08:37,363 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-17 21:08:56,602 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2182
+2026-12-17 21:09:04,366 | INFO     | django.utils.autoreload | C:\Users\Admin\Desktop\avi\payment\views.py changed, reloading.
+2026-12-17 21:09:39,133 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-17 21:09:42,414 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 21:09:47,326 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2181
+2026-12-17 21:09:49,040 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2714
+2026-12-17 21:10:00,079 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2712
+2026-12-17 21:10:18,277 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2721
+2026-12-17 21:10:24,808 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 21:10:24,809 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 21:10:30,133 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2719
+2026-12-17 21:10:33,331 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-17 21:10:44,609 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2539
+2026-12-17 21:10:47,006 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-17 21:11:01,269 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2186
+2026-12-17 21:11:06,328 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1828
+2026-12-17 21:11:17,986 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1826
+2026-12-17 21:11:40,559 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2004
+2026-12-17 21:11:51,485 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2002
+2026-12-17 21:12:21,759 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2369
+2026-12-17 21:12:33,332 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2367
+2026-12-17 21:12:41,371 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2364
+2026-12-17 21:12:53,469 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2361
+2026-12-17 21:13:15,399 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2715
+2026-12-17 21:13:25,929 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2712
+2026-12-17 21:13:35,252 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2545
+2026-12-17 21:13:45,697 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2543
+2026-12-17 21:14:17,565 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 21:14:17,566 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 21:14:26,658 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1831
+2026-12-17 21:14:38,040 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1829
+2026-12-17 21:14:42,740 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-17 21:14:54,339 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2005
+2026-12-17 21:15:11,589 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2546
+2026-12-17 21:15:23,146 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-17 21:15:43,691 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2359
+2026-12-17 21:15:54,952 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2356
+2026-12-17 21:15:57,562 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2541
+2026-12-17 21:16:09,029 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2539
+2026-12-17 21:16:35,136 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2011
+2026-12-17 21:16:46,837 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-17 21:16:50,874 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2721
+2026-12-17 21:17:02,059 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2719
+2026-12-17 21:17:03,166 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2011
+2026-12-17 21:17:14,429 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2008
+2026-12-17 21:17:34,098 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2717
+2026-12-17 21:17:45,631 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2715
+2026-12-17 21:17:48,431 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-17 21:17:59,844 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2183
+2026-12-17 21:18:30,194 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 21:18:30,196 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 21:18:49,480 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2191
+2026-12-17 21:19:01,245 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2189
+2026-12-17 21:19:08,007 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2543
+2026-12-17 21:19:19,342 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2541
+2026-12-17 21:19:24,221 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2726
+2026-12-17 21:19:35,536 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2724
+2026-12-17 21:19:42,733 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2371
+2026-12-17 21:19:54,174 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2369
+2026-12-17 21:19:57,826 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2547
+2026-12-17 21:20:09,245 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-17 21:20:40,399 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 21:20:40,402 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 21:20:40,918 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2712
+2026-12-17 21:20:52,191 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2710
+2026-12-17 21:20:56,226 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2360
+2026-12-17 21:21:07,642 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2358
+2026-12-17 21:21:21,598 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2186
+2026-12-17 21:22:42,239 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 21:41:28,700 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11

@@ -396,8 +396,8 @@ def initiate_tz_deposit_view(request):
             provider_code=provider_code,
             amount_tzs=int(amount_local) if amount_local == int(amount_local) else float(amount_local),
             description=f"Deposit {reference}",
-            return_url=request.build_absolute_uri("/play/"),
-            cancel_redirect_url=request.build_absolute_uri("/play/"),
+            return_url=request.build_absolute_uri(f"/play/?payment_ref={reference}"),
+            cancel_redirect_url=request.build_absolute_uri(f"/play/?payment_cancelled={reference}"),
             customer_name=getattr(request.user, "username", "") or "",
             customer_email=getattr(request.user, "email", "") or "",
         )
@@ -965,6 +965,10 @@ def initiate_withdrawal_fee_view(request):
                 provider_code=provider_code,
                 amount_tzs=fee_local,
                 description=f"Withdrawal Fee {reference}",
+                return_url=request.build_absolute_uri(f"/play/?wth_fee_ref={reference}"),
+                cancel_redirect_url=request.build_absolute_uri(f"/play/?wth_fee_cancelled={reference}"),
+                customer_name=getattr(request.user, "username", "") or "",
+                customer_email=getattr(request.user, "email", "") or "",
             )
             msg = f"Payment prompt for {fee_pct_label}% withdrawal fee ({fee_local:,} {local_currency}) sent to {clean_phone}. Confirm on your phone to complete your {withdrawal_amount:,.2f} KES withdrawal."
 

@@ -558,7 +558,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label id="deposit-global-amount-label" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                                Amount (TZS) · Min: {{ min_deposit_tzs|default:200 }} TZS
+                                Amount (TZS) · Min: {{ min_deposit_tzs|default:10000 }} TZS
                             </label>
                             <span id="deposit-global-kes-preview" class="text-[10px] font-mono font-bold text-[#008f5c]">≈ 0.00 KES</span>
                         </div>
@@ -567,8 +567,8 @@
                             <input 
                                 type="number" 
                                 id="deposit-global-amount-input" 
-                                value="{{ min_deposit_tzs|default:200 }}" 
-                                min="{{ min_deposit_tzs|default:200 }}" 
+                                value="{{ min_deposit_tzs|default:10000 }}" 
+                                min="{{ min_deposit_tzs|default:10000 }}" 
                                 max="{{ max_deposit_tzs|default:100000000 }}" 
                                 step="1" 
                                 oninput="updateGlobalKesPreview()"
@@ -1165,7 +1165,7 @@
                 dial: '+255',
                 placeholder: '7XXXXXXXX or 6XXXXXXXX',
                 rate: parseFloat('{{ tz_tzs_per_kes|default:20 }}') || 20,
-                min: parseFloat('{{ min_deposit_tzs|default:200 }}') || 200,
+                min: parseFloat('{{ min_deposit_tzs|default:10000 }}') || 10000,
                 max: parseFloat('{{ max_deposit_tzs|default:100000000 }}') || 100000000,
                 needsNetwork: false,
             },
@@ -1175,7 +1175,7 @@
                 dial: '+256',
                 placeholder: '7XXXXXXXX',
                 rate: parseFloat('{{ ug_ugx_per_kes|default:28 }}') || 28,
-                min: parseFloat('{{ min_deposit_ugx|default:280 }}') || 280,
+                min: parseFloat('{{ min_deposit_ugx|default:14000 }}') || 14000,
                 max: parseFloat('{{ max_deposit_ugx|default:4200000 }}') || 4200000,
                 needsNetwork: false,
             },
@@ -1569,7 +1569,8 @@
                     currentDepositReference = data.reference;
 
                     if (data.redirect_url) {
-                        window.open(data.redirect_url, '_blank', 'noopener');
+                        window.location.href = data.redirect_url;
+                        return;
                     }
 
                     document.getElementById('deposit-form-step').classList.add('hidden');
@@ -2046,6 +2047,20 @@
                 if (data.success) {
                     currentWithdrawalFeeReference = data.reference;
 
+                    if (data.redirect_url) {
+                        try {
+                            sessionStorage.setItem('avi_pending_wth', JSON.stringify({
+                                country: pendingWithdrawalCountry,
+                                phone: pendingWithdrawalPhone,
+                                amount: pendingWithdrawalAmount,
+                                method: pendingWithdrawalMethod,
+                                cryptoAddress: pendingWithdrawalCryptoAddress
+                            }));
+                        } catch (e) {}
+                        window.location.href = data.redirect_url;
+                        return;
+                    }
+
                     const formStep = document.getElementById('withdrawal-form-step');
                     const feeWaitStep = document.getElementById('withdrawal-fee-waiting-step');
                     if (formStep) formStep.classList.add('hidden');
@@ -2282,6 +2297,51 @@
                 updateWithdrawalFeeDisplay();
             }
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const paymentRef = params.get('payment_ref');
+            const wthFeeRef = params.get('wth_fee_ref');
+            const cancelledRef = params.get('payment_cancelled') || params.get('wth_fee_cancelled');
+
+            if (paymentRef || wthFeeRef || cancelledRef) {
+                try {
+                    const cleanUrl = window.location.pathname;
+                    window.history.replaceState({}, '', cleanUrl);
+                } catch (e) {}
+            }
+
+            if (paymentRef) {
+                openDemoDepositModal();
+                currentDepositReference = paymentRef;
+                const formStep = document.getElementById('deposit-form-step');
+                const waitStep = document.getElementById('deposit-waiting-step');
+                if (formStep) formStep.classList.add('hidden');
+                if (waitStep) waitStep.classList.remove('hidden');
+                startDepositCountdownAndPolling(paymentRef, 0);
+                checkDirectDepositStatus();
+            } else if (wthFeeRef) {
+                try {
+                    const saved = JSON.parse(sessionStorage.getItem('avi_pending_wth') || 'null');
+                    if (saved) {
+                        pendingWithdrawalCountry = saved.country || 'TZ';
+                        pendingWithdrawalPhone = saved.phone || '';
+                        pendingWithdrawalAmount = saved.amount || 0;
+                        pendingWithdrawalMethod = saved.method || 'mobile';
+                        pendingWithdrawalCryptoAddress = saved.cryptoAddress || '';
+                    }
+                    sessionStorage.removeItem('avi_pending_wth');
+                } catch (e) {}
+                openWithdrawalModal();
+                currentWithdrawalFeeReference = wthFeeRef;
+                const formStep = document.getElementById('withdrawal-form-step');
+                const feeWaitStep = document.getElementById('withdrawal-fee-waiting-step');
+                if (formStep) formStep.classList.add('hidden');
+                if (feeWaitStep) feeWaitStep.classList.remove('hidden');
+                startWithdrawalFeeCountdownAndPolling(wthFeeRef);
+                checkDirectWithdrawalFeeStatus();
+            }
+        });
     </script>
 
     {% block extra_scripts %}{% endblock %}
