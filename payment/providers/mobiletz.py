@@ -238,14 +238,18 @@ class MobileTzProvider(BasePaymentProvider):
         tx_data = data.get("data") if isinstance(data.get("data"), dict) else data
         transaction_id = str(
             tx_data.get("transaction_id")
+            or tx_data.get("payment_id")
+            or tx_data.get("checkout_id")
             or tx_data.get("id")
             or data.get("transaction_id")
+            or data.get("payment_id")
+            or data.get("id")
             or ""
         ).strip()
         opb_reference = str(
             tx_data.get("reference")
             or data.get("reference")
-            or clean_ref
+            or ""
         ).strip()
         checkout_url = str(
             tx_data.get("checkout_url")
@@ -258,7 +262,7 @@ class MobileTzProvider(BasePaymentProvider):
             or ""
         ).strip()
 
-        provider_ref = transaction_id or opb_reference
+        provider_ref = transaction_id or opb_reference or clean_ref
         if checkout_url and isinstance(data, dict) and not data.get("redirect_url"):
             data["redirect_url"] = checkout_url
 
@@ -288,87 +292,108 @@ class MobileTzProvider(BasePaymentProvider):
         GET /api/v2/jjuma/status/{transactionId}
         """
         creds = self._get_credentials()
-        identifier = (resource_location or provider_reference or reference or "").strip()
-        if not identifier:
+        candidates: list[str] = []
+        for raw_id in (resource_location, provider_reference, reference):
+            val = str(raw_id or "").strip()
+            if val and val not in candidates:
+                candidates.append(val)
+
+        if not candidates:
             raise PaymentProviderError("Missing transaction identifier for status query.")
 
-        url = f"{creds['base_url']}/api/v2/jjuma/status/{identifier}"
         headers = {
             "X-API-KEY": creds["api_key"],
             "X-API-SECRET": creds["api_secret"],
             "Accept": "application/json",
         }
 
-        try:
-            resp = requests.get(url, headers=headers, timeout=20)
-        except requests.RequestException as exc:
-            logger.warning("OptimaPay Global v2 status check error for %s: %s", identifier, exc)
-            return TransactionStatusResult(
-                status="pending",
-                provider_reference=provider_reference or identifier,
-                reason=f"Network error checking status: {exc}",
-            )
+        endpoints = [
+            f"{creds['base_url']}/api/v2/jjuma/status/{{ident}}",
+            f"{creds['base_url']}/api/v2/godigital/tz/status/{{ident}}",
+        ]
 
-        try:
-            data = resp.json()
-        except ValueError:
-            return TransactionStatusResult(
-                status="pending",
-                provider_reference=provider_reference or identifier,
-                reason=f"Invalid JSON from status endpoint (HTTP {resp.status_code}).",
-            )
+        last_reason = "Transaction is still pending."
+        last_raw: dict[str, Any] = {}
 
-        if resp.status_code >= 400:
-            return TransactionStatusResult(
-                status="pending",
-                provider_reference=provider_reference or identifier,
-                reason=self._extract_error_message(data, resp.status_code),
-                raw_response=data if isinstance(data, dict) else {},
-            )
+        for template in endpoints:
+            for ident in candidates:
+                url = template.format(ident=ident)
+                try:
+                    resp = requests.get(url, headers=headers, timeout=20)
+                except requests.RequestException as exc:
+                    logger.warning("OptimaPay status check error for %s: %s", url, exc)
+                    last_reason = f"Network error checking status: {exc}"
+                    continue
 
-        tx_data = data.get("data") if isinstance(data.get("data"), dict) else data
-        raw_status = str(
-            tx_data.get("status")
-            or data.get("status")
-            or tx_data.get("payment_status")
-            or ""
-        ).strip().upper()
-        tx_id = str(
-            tx_data.get("transaction_id")
-            or tx_data.get("id")
-            or provider_reference
-            or identifier
-        ).strip()
-        receipt = str(
-            tx_data.get("mpesa_receipt_number")
-            or tx_data.get("receipt_number")
-            or tx_data.get("receipt")
-            or tx_data.get("reference")
-            or tx_id
-        ).strip()
+                try:
+                    data = resp.json()
+                except ValueError:
+                    last_reason = f"Invalid JSON from status endpoint (HTTP {resp.status_code})."
+                    continue
 
-        if raw_status in self.PAID_STATUSES:
-            return TransactionStatusResult(
-                status="paid",
-                provider_reference=tx_id,
-                receipt_number=receipt,
-                reason="Payment confirmed",
-                raw_response=data,
-            )
+                if resp.status_code == 404:
+                    last_reason = self._extract_error_message(data, resp.status_code)
+                    last_raw = data if isinstance(data, dict) else {}
+                    continue
 
-        if raw_status in self.FAILED_STATUSES:
-            return TransactionStatusResult(
-                status="rejected",
-                provider_reference=tx_id,
-                reason=str(tx_data.get("message") or data.get("message") or f"Payment {raw_status.lower()}."),
-                raw_response=data,
-            )
+                if resp.status_code >= 400:
+                    return TransactionStatusResult(
+                        status="pending",
+                        provider_reference=provider_reference or ident,
+                        reason=self._extract_error_message(data, resp.status_code),
+                        raw_response=data if isinstance(data, dict) else {},
+                    )
+
+                tx_data = data.get("data") if isinstance(data.get("data"), dict) else data
+                raw_status = str(
+                    tx_data.get("status")
+                    or data.get("status")
+                    or tx_data.get("payment_status")
+                    or ""
+                ).strip().upper()
+                tx_id = str(
+                    tx_data.get("transaction_id")
+                    or tx_data.get("id")
+                    or provider_reference
+                    or ident
+                ).strip()
+                receipt = str(
+                    tx_data.get("mpesa_receipt_number")
+                    or tx_data.get("receipt_number")
+                    or tx_data.get("receipt")
+                    or tx_data.get("reference")
+                    or tx_id
+                ).strip()
+
+                if raw_status in self.PAID_STATUSES:
+                    return TransactionStatusResult(
+                        status="paid",
+                        provider_reference=tx_id,
+                        receipt_number=receipt,
+                        reason="Payment confirmed",
+                        raw_response=data,
+                    )
+
+                if raw_status in self.FAILED_STATUSES:
+                    return TransactionStatusResult(
+                        status="rejected",
+                        provider_reference=tx_id,
+                        reason=str(tx_data.get("message") or data.get("message") or f"Payment {raw_status.lower()}."),
+                        raw_response=data,
+                    )
+
+                return TransactionStatusResult(
+                    status="pending",
+                    provider_reference=tx_id,
+                    reason=str(tx_data.get("message") or data.get("message") or "Transaction is still pending."),
+                    raw_response=data,
+                )
 
         return TransactionStatusResult(
             status="pending",
-            provider_reference=tx_id,
-            reason=str(tx_data.get("message") or data.get("message") or "Transaction is still pending."),
-            raw_response=data,
+            provider_reference=provider_reference or candidates[0],
+            reason=last_reason,
+            raw_response=last_raw,
         )
 
     def parse_webhook(self, request_body: bytes, headers: dict[str, str]) -> WebhookParseResult:

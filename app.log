@@ -1614,3 +1614,7 @@ django.db.utils.OperationalError: database is locked
 2026-12-17 22:13:11,819 | WARNING  | django.request | Not Found: /sw.js
 2026-12-17 22:13:12,728 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
 2026-12-17 22:30:06,084 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 22:43:36,616 | INFO     | django.utils.autoreload | C:\Users\Admin\Desktop\avi\payment\providers\mobiletz.py changed, reloading.
+2026-12-17 22:44:09,890 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-17 22:44:25,737 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 22:44:25,738 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
