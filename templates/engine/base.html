@@ -1336,9 +1336,7 @@
             if (amtInput) {
                 amtInput.min = cfg.min;
                 amtInput.max = cfg.max;
-                if (!amtInput.value || parseFloat(amtInput.value) < cfg.min) {
-                    amtInput.value = cfg.min;
-                }
+                amtInput.value = cfg.min;
             }
             updateGlobalKesPreview();
         }

@@ -1611,3 +1611,6 @@ django.db.utils.OperationalError: database is locked
 2026-12-17 21:21:21,598 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2186
 2026-12-17 21:22:42,239 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
 2026-12-17 21:41:28,700 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-17 22:13:11,819 | WARNING  | django.request | Not Found: /sw.js
+2026-12-17 22:13:12,728 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-17 22:30:06,084 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
