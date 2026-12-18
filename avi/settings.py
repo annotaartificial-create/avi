@@ -212,12 +212,14 @@ if _EMAIL_HOST and _EMAIL_HOST_PASSWORD:
     MAILERS = {
         'default': {
             'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-            'HOST': _EMAIL_HOST,
-            'PORT': _EMAIL_PORT,
-            'USER': _EMAIL_HOST_USER,
-            'PASSWORD': _EMAIL_HOST_PASSWORD,
-            'USE_TLS': _EMAIL_USE_TLS,
-            'USE_SSL': _EMAIL_USE_SSL,
+            'OPTIONS': {
+                'host': _EMAIL_HOST,
+                'port': _EMAIL_PORT,
+                'username': _EMAIL_HOST_USER,
+                'password': _EMAIL_HOST_PASSWORD,
+                'use_tls': _EMAIL_USE_TLS,
+                'use_ssl': _EMAIL_USE_SSL,
+            },
         },
     }
 else:

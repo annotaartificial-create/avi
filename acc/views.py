@@ -64,8 +64,9 @@ def signup_view(request):
                         html_message=html_body,
                         fail_silently=True,
                     )
-                except Exception:
-                    pass
+                except Exception as exc:
+                    import logging
+                    logging.getLogger(__name__).exception("Signup bonus email failed for %s: %s", user.email, exc)
 
             messages.success(request, f"Welcome to {site_name}, {user.display_name}! Your account has been created.")
             return redirect('engine:game')
