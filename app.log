@@ -1623,3 +1623,191 @@ django.db.utils.OperationalError: database is locked
 2026-12-18 15:20:18,977 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
 2026-12-18 15:36:15,684 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
 2026-12-18 15:40:35,080 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-18 23:13:25,643 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-18 23:14:04,794 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-18 23:14:46,268 | INFO     | django.server | "GET / HTTP/1.1" 200 38686
+2026-12-18 23:14:53,750 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:14:53,752 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:15:15,467 | INFO     | django.server | "GET /auth/dashboard/ HTTP/1.1" 200 9315
+2026-12-18 23:15:18,352 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:15:18,353 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:15:21,281 | INFO     | django.server | "GET /auth/logout/ HTTP/1.1" 302 0
+2026-12-18 23:15:21,680 | INFO     | django.server | "GET /auth/login/ HTTP/1.1" 200 13352
+2026-12-18 23:15:23,714 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:15:23,714 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:15:27,668 | INFO     | django.server | "GET /auth/signup/ HTTP/1.1" 200 14650
+2026-12-18 23:15:29,363 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:15:29,364 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:15:42,144 | INFO     | django.server | "POST /auth/signup/ HTTP/1.1" 302 0
+2026-12-18 23:15:43,190 | INFO     | django.server | "GET /play/ HTTP/1.1" 200 198607
+2026-12-18 23:15:44,665 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-18 23:15:45,663 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1826
+2026-12-18 23:15:45,929 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1826
+2026-12-18 23:15:46,698 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:15:46,701 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:15:55,532 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1824
+2026-12-18 23:16:04,568 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-18 23:16:17,847 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-18 23:16:20,530 | INFO     | django.server | "POST /auth/logout/ HTTP/1.1" 302 0
+2026-12-18 23:16:20,547 | INFO     | django.server | "GET /auth/login/ HTTP/1.1" 200 13755
+2026-12-18 23:16:22,801 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:16:22,802 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:16:25,929 | INFO     | django.server | "GET /admin/ HTTP/1.1" 302 0
+2026-12-18 23:16:26,898 | INFO     | django.server | "GET /admin/login/?next=/admin/ HTTP/1.1" 200 4327
+2026-12-18 23:16:27,814 | INFO     | django.server | "GET /static/admin/css/login.css HTTP/1.1" 200 951
+2026-12-18 23:16:28,431 | WARNING  | django.request | Not Found: /favicon.ico
+2026-12-18 23:16:28,432 | WARNING  | django.server | "GET /favicon.ico HTTP/1.1" 404 5063
+2026-12-18 23:16:29,689 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:16:30,364 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:16:38,717 | INFO     | django.server | "POST /admin/login/?next=/admin/ HTTP/1.1" 302 0
+2026-12-18 23:16:39,963 | INFO     | django.server | "GET /admin/ HTTP/1.1" 200 19625
+2026-12-18 23:16:42,830 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:16:42,831 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:16:47,075 | INFO     | django.server | "GET /admin/main/sitesetting/ HTTP/1.1" 200 15368
+2026-12-18 23:16:51,142 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:16:51,143 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:16:54,281 | INFO     | django.server | "GET /admin/main/sitesetting/1/change/ HTTP/1.1" 200 32001
+2026-12-18 23:16:55,208 | INFO     | django.server | "GET /admin/jsi18n/ HTTP/1.1" 200 3342
+2026-12-18 23:16:57,560 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:16:57,563 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:17:07,528 | INFO     | django.server | "POST /admin/main/sitesetting/1/change/ HTTP/1.1" 302 0
+2026-12-18 23:17:08,433 | INFO     | django.server | "GET /admin/main/sitesetting/ HTTP/1.1" 200 15588
+2026-12-18 23:17:08,532 | INFO     | django.server | "GET /static/admin/img/icon-yes-dark.svg HTTP/1.1" 200 558
+2026-12-18 23:17:10,539 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:17:10,540 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:17:15,298 | INFO     | django.server | "POST /admin/logout/ HTTP/1.1" 302 0
+2026-12-18 23:17:15,319 | INFO     | django.server | "GET /auth/login/ HTTP/1.1" 200 12912
+2026-12-18 23:17:17,271 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:17:17,272 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:17:18,582 | INFO     | django.server | "GET /auth/signup/ HTTP/1.1" 200 14650
+2026-12-18 23:17:20,503 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:17:20,504 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:17:53,603 | INFO     | django.server | "POST /auth/signup/ HTTP/1.1" 302 0
+2026-12-18 23:17:54,229 | INFO     | django.server | "GET /play/ HTTP/1.1" 200 198603
+2026-12-18 23:17:59,201 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:17:59,206 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:17:59,860 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2180
+2026-12-18 23:18:11,190 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2179
+2026-12-18 23:18:41,502 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2359
+2026-12-18 23:18:52,783 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2357
+2026-12-18 23:18:56,637 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2357
+2026-12-18 23:19:08,472 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2355
+2026-12-18 23:19:38,264 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:19:38,265 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:19:59,445 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2190
+2026-12-18 23:20:10,838 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-18 23:20:22,513 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2537
+2026-12-18 23:20:33,779 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2535
+2026-12-18 23:20:41,630 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2360
+2026-12-18 23:20:53,333 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2358
+2026-12-18 23:21:19,258 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2184
+2026-12-18 23:21:31,044 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2183
+2026-12-18 23:21:33,428 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2356
+2026-12-18 23:21:44,606 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2354
+2026-12-18 23:22:10,147 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-18 23:22:21,754 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2540
+2026-12-18 23:22:35,457 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1831
+2026-12-18 23:22:46,744 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1830
+2026-12-18 23:22:59,244 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2187
+2026-12-18 23:23:10,981 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-18 23:23:28,623 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2017
+2026-12-18 23:23:40,021 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2015
+2026-12-18 23:24:07,132 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2545
+2026-12-18 23:24:18,699 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2543
+2026-12-18 23:24:33,701 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2550
+2026-12-18 23:24:44,792 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2548
+2026-12-18 23:24:59,586 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:24:59,587 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:25:13,260 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2189
+2026-12-18 23:25:24,474 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-18 23:25:29,476 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1828
+2026-12-18 23:25:40,893 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1827
+2026-12-18 23:25:46,942 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2188
+2026-12-18 23:25:58,531 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-18 23:26:28,777 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:26:28,778 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:26:32,287 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2362
+2026-12-18 23:26:43,623 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2360
+2026-12-18 23:26:56,063 | INFO     | django.server | "POST /auth/logout/ HTTP/1.1" 302 0
+2026-12-18 23:26:56,174 | INFO     | django.server | "GET /auth/login/ HTTP/1.1" 200 13751
+2026-12-18 23:26:59,602 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:26:59,603 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:27:11,672 | INFO     | django.server | "GET /auth/signup/ HTTP/1.1" 200 14650
+2026-12-18 23:27:13,558 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:27:13,559 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:27:36,421 | INFO     | django.server | "POST /auth/signup/ HTTP/1.1" 302 0
+2026-12-18 23:27:37,138 | INFO     | django.server | "GET /play/ HTTP/1.1" 200 198595
+2026-12-18 23:27:38,569 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2541
+2026-12-18 23:27:39,551 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:27:39,552 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:27:49,778 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2538
+2026-12-18 23:28:11,984 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2187
+2026-12-18 23:28:23,205 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-18 23:28:36,489 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2539
+2026-12-18 23:28:47,682 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2537
+2026-12-18 23:28:56,963 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2187
+2026-12-18 23:29:08,830 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2185
+2026-12-18 23:29:19,094 | INFO     | django.utils.autoreload | C:\Users\Admin\Desktop\avi\acc\views.py changed, reloading.
+2026-12-18 23:29:21,363 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-18 23:29:22,338 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-18 23:29:32,159 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2012
+2026-12-18 23:29:43,446 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2010
+2026-12-18 23:29:47,217 | INFO     | django.server | "POST /auth/logout/ HTTP/1.1" 302 0
+2026-12-18 23:29:47,261 | INFO     | django.server | "GET /auth/login/ HTTP/1.1" 200 13747
+2026-12-18 23:29:50,790 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:29:50,791 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:29:58,341 | INFO     | django.server | "GET /auth/signup/ HTTP/1.1" 200 14650
+2026-12-18 23:30:00,119 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:30:00,120 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:30:11,391 | INFO     | django.server | "POST /auth/signup/ HTTP/1.1" 200 14560
+2026-12-18 23:30:13,416 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:30:13,417 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:30:38,093 | INFO     | django.server | "POST /auth/signup/ HTTP/1.1" 302 0
+2026-12-18 23:30:38,611 | INFO     | django.server | "GET /play/ HTTP/1.1" 200 198597
+2026-12-18 23:30:40,158 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2544
+2026-12-18 23:30:41,493 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:30:41,495 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:30:51,523 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2542
+2026-12-18 23:30:54,015 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-18 23:31:05,514 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2007
+2026-12-18 23:31:31,931 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:31:31,939 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:31:38,969 | INFO     | django.utils.autoreload | C:\Users\Admin\Desktop\avi\acc\views.py changed, reloading.
+2026-12-18 23:31:40,577 | INFO     | django.utils.autoreload | Watching for file changes with StatReloader
+2026-12-18 23:31:42,095 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-18 23:31:46,453 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2715
+2026-12-18 23:31:57,793 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2713
+2026-12-18 23:32:19,605 | DEBUG    | rlp.codec | Consider installing rusty-rlp to improve pyrlp performance with a rust basedbackend. Not currently functional for Python 3.11
+2026-12-18 23:32:23,201 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1830
+2026-12-18 23:32:34,467 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1828
+2026-12-18 23:32:38,692 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2369
+2026-12-18 23:32:50,298 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2367
+2026-12-18 23:33:20,490 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:33:20,491 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:33:41,339 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2550
+2026-12-18 23:33:53,711 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2548
+2026-12-18 23:34:03,917 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2017
+2026-12-18 23:34:15,233 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2015
+2026-12-18 23:34:17,130 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2360
+2026-12-18 23:34:28,249 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2358
+2026-12-18 23:34:41,117 | INFO     | django.server | "POST /auth/logout/ HTTP/1.1" 302 0
+2026-12-18 23:34:42,595 | INFO     | django.server | "GET /auth/login/ HTTP/1.1" 200 13748
+2026-12-18 23:34:45,253 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:34:45,258 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:34:45,722 | INFO     | django.server | "GET /auth/signup/ HTTP/1.1" 200 14650
+2026-12-18 23:34:47,524 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:34:47,525 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:35:16,751 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:35:16,753 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:35:39,342 | INFO     | django.server | "POST /auth/signup/ HTTP/1.1" 200 14535
+2026-12-18 23:35:41,148 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:35:41,149 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:35:55,089 | INFO     | django.server | "POST /auth/signup/ HTTP/1.1" 302 0
+2026-12-18 23:35:56,131 | INFO     | django.server | "GET /play/ HTTP/1.1" 200 198611
+2026-12-18 23:36:00,306 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1825
+2026-12-18 23:36:00,861 | WARNING  | django.request | Not Found: /sw.js
+2026-12-18 23:36:00,862 | WARNING  | django.server | "GET /sw.js HTTP/1.1" 404 5045
+2026-12-18 23:36:11,541 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 1823
+2026-12-18 23:36:12,991 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2011
+2026-12-18 23:36:24,054 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2009
+2026-12-18 23:36:29,871 | INFO     | django.server | "GET /play/api/state/ HTTP/1.1" 200 2189

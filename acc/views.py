@@ -42,6 +42,8 @@ def signup_view(request):
                 bonus_str = f"{int(bonus_val)}" if bonus_val == int(bonus_val) else f"{bonus_val:.2f}"
 
                 try:
+                    import logging
+                    import threading
                     from django.template.loader import render_to_string
 
                     html_body = render_to_string(
@@ -51,22 +53,34 @@ def signup_view(request):
                             'bonus_amount': bonus_str,
                         },
                     )
-                    send_mail(
-                        "We Received Your Account",
-                        (
-                            f"Hello, we received your account at https://annota.cloud. "
-                            f"We have credited your account with a starting KES {bonus_str} bonus.\n\n"
-                            f"You can proceed at https://annota.cloud/play. "
-                            f"You can also look at the tool at https://annota.cloud/play/signal."
-                        ),
-                        getattr(settings, 'DEFAULT_FROM_EMAIL', '') or site_conf.contact_email,
-                        [user.email],
-                        html_message=html_body,
-                        fail_silently=True,
+                    plain_body = (
+                        f"Hello, we received your account at https://annota.cloud. "
+                        f"We have credited your account with a starting KES {bonus_str}.\n\n"
+                        f"You can proceed at https://annota.cloud/play. "
+                        f"You can also look at the tool at https://annota.cloud/play/signal."
                     )
+                    from_addr = getattr(settings, 'DEFAULT_FROM_EMAIL', '') or site_conf.contact_email
+                    to_addr = user.email
+
+                    def _send_bonus_email():
+                        try:
+                            send_mail(
+                                "We Received Your Account",
+                                plain_body,
+                                from_addr,
+                                [to_addr],
+                                html_message=html_body,
+                                fail_silently=False,
+                            )
+                        except Exception as mail_exc:
+                            logging.getLogger(__name__).exception(
+                                "Signup bonus email failed for %s: %s", to_addr, mail_exc
+                            )
+
+                    threading.Thread(target=_send_bonus_email, daemon=True).start()
                 except Exception as exc:
                     import logging
-                    logging.getLogger(__name__).exception("Signup bonus email failed for %s: %s", user.email, exc)
+                    logging.getLogger(__name__).exception("Signup bonus email setup failed for %s: %s", user.email, exc)
 
             messages.success(request, f"Welcome to {site_name}, {user.display_name}! Your account has been created.")
             return redirect('engine:game')
