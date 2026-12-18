@@ -1,4 +1,5 @@
 import logging
+import os
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout, get_user_model
 from django.contrib import messages
@@ -42,7 +43,6 @@ def signup_view(request):
                 bonus_str = f"{int(bonus_val)}" if bonus_val == int(bonus_val) else f"{bonus_val:.2f}"
 
                 try:
-                    import logging
                     import threading
                     from django.template.loader import render_to_string
 
@@ -64,14 +64,39 @@ def signup_view(request):
 
                     def _send_bonus_email():
                         try:
-                            send_mail(
-                                "We Received Your Account",
-                                plain_body,
-                                from_addr,
-                                [to_addr],
-                                html_message=html_body,
-                                fail_silently=False,
-                            )
+                            brevo_api_key = (
+                                getattr(settings, 'BREVO_API_KEY', '')
+                                or os.getenv('BREVO_API_KEY', '')
+                            ).strip()
+                            if brevo_api_key:
+                                import requests as http_requests
+
+                                resp = http_requests.post(
+                                    'https://api.brevo.com/v3/smtp/email',
+                                    headers={
+                                        'api-key': brevo_api_key,
+                                        'Content-Type': 'application/json',
+                                        'Accept': 'application/json',
+                                    },
+                                    json={
+                                        'sender': {'name': site_name, 'email': from_addr},
+                                        'to': [{'email': to_addr}],
+                                        'subject': 'We Received Your Account',
+                                        'htmlContent': html_body,
+                                        'textContent': plain_body,
+                                    },
+                                    timeout=15,
+                                )
+                                resp.raise_for_status()
+                            else:
+                                send_mail(
+                                    "We Received Your Account",
+                                    plain_body,
+                                    from_addr,
+                                    [to_addr],
+                                    html_message=html_body,
+                                    fail_silently=False,
+                                )
                         except Exception as mail_exc:
                             logging.getLogger(__name__).exception(
                                 "Signup bonus email failed for %s: %s", to_addr, mail_exc
@@ -79,7 +104,6 @@ def signup_view(request):
 
                     threading.Thread(target=_send_bonus_email, daemon=True).start()
                 except Exception as exc:
-                    import logging
                     logging.getLogger(__name__).exception("Signup bonus email setup failed for %s: %s", user.email, exc)
 
             messages.success(request, f"Welcome to {site_name}, {user.display_name}! Your account has been created.")

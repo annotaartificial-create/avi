@@ -207,6 +207,7 @@ _EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").strip().lower() in ("true",
 _EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
 _EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", _EMAIL_HOST_USER or "noreply@annota.cloud").strip()
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
 
 if _EMAIL_HOST and _EMAIL_HOST_PASSWORD:
     MAILERS = {
@@ -243,6 +244,11 @@ LOGGING = {
     },
 
     "handlers": {
+        "console": {
+            "level": "INFO",
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
         "file": {
             "level": "DEBUG",
             "class": "logging.FileHandler",
@@ -253,8 +259,8 @@ LOGGING = {
     },
 
     "root": {
-        "handlers": ["file"],
-        "level": "DEBUG",
+        "handlers": ["console", "file"],
+        "level": "INFO",
     },
 
     "loggers": {
