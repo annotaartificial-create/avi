@@ -200,11 +200,32 @@ SESSION_SAVE_EVERY_REQUEST = True     # Refreshes session cookie expiration on e
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+_EMAIL_HOST = os.getenv("EMAIL_HOST", "").strip()
+_EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587").strip() or "587")
+_EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").strip().lower() in ("true", "1", "yes")
+_EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").strip().lower() in ("true", "1", "yes")
+_EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
+_EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", _EMAIL_HOST_USER or "noreply@annota.cloud").strip()
+
+if _EMAIL_HOST and _EMAIL_HOST_PASSWORD:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'HOST': _EMAIL_HOST,
+            'PORT': _EMAIL_PORT,
+            'USER': _EMAIL_HOST_USER,
+            'PASSWORD': _EMAIL_HOST_PASSWORD,
+            'USE_TLS': _EMAIL_USE_TLS,
+            'USE_SSL': _EMAIL_USE_SSL,
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 
 

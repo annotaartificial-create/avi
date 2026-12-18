@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We Received Your Account</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0f172a;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f8fafc; padding:32px 16px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px; background-color:#ffffff; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden;">
+                    <tr>
+                        <td style="height:4px; background-color:#008f5c;"></td>
+                    </tr>
+                    <tr>
+                        <td style="padding:28px 28px 12px 28px;">
+                            <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#008f5c; margin-bottom:8px;">
+                                {{ site_name|default:"Annota" }}
+                            </div>
+                            <h1 style="margin:0; font-size:20px; font-weight:800; line-height:1.3; color:#0f172a;">
+                                We Received Your Account
+                            </h1>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:8px 28px 20px 28px; font-size:14px; line-height:1.65; color:#475569;">
+                            <p style="margin:0 0 16px 0;">
+                                Hello, we received your account at
+                                <a href="https://annota.cloud" style="color:#008f5c; text-decoration:none; font-weight:600;">https://annota.cloud</a>.
+                                We have credited your account with a starting bonus:
+                            </p>
+                            <div style="background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin:0 0 18px 0;">
+                                <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#64748b; margin-bottom:4px;">
+                                    Starting Bonus Credited
+                                </div>
+                                <div style="font-size:22px; font-weight:800; color:#008f5c; font-family:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">
+                                    KES {{ bonus_amount }}
+                                </div>
+                            </div>
+                            <p style="margin:0 0 20px 0;">
+                                You can proceed at
+                                <a href="https://annota.cloud/play" style="color:#0f172a; text-decoration:underline; font-weight:600;">https://annota.cloud/play</a>.
+                                You can also look at the tool at
+                                <a href="https://annota.cloud/play/signal" style="color:#0f172a; text-decoration:underline; font-weight:600;">https://annota.cloud/play/signal</a>.
+                            </p>
+                            <table role="presentation" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td style="border-radius:10px; background-color:#0f172a;">
+                                        <a href="https://annota.cloud/play" style="display:inline-block; padding:11px 20px; font-size:13px; font-weight:700; color:#ffffff; text-decoration:none;">
+                                            Proceed to Play
+                                        </a>
+                                    </td>
+                                    <td style="width:10px;"></td>
+                                    <td style="border-radius:10px; border:1px solid #e2e8f0; background-color:#ffffff;">
+                                        <a href="https://annota.cloud/play/signal" style="display:inline-block; padding:10px 16px; font-size:13px; font-weight:700; color:#008f5c; text-decoration:none;">
+                                            View Signal Tool
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:14px 28px; border-top:1px solid #f1f5f9; font-size:11px; color:#94a3b8;">
+                            {{ site_name|default:"Annota" }} &middot; annota.cloud
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

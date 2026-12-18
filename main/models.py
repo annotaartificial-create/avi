@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -44,6 +45,13 @@ class SiteSetting(models.Model):
         blank=True,
         default='+1 (555) 019-2834',
         help_text=_('Customer or operations contact phone')
+    )
+    phone_number = models.CharField(
+        _('WhatsApp Phone Number'),
+        max_length=50,
+        blank=True,
+        default='',
+        help_text=_('Phone number used for the floating WhatsApp chat button (e.g. 2547XXXXXXXX).')
     )
     address = models.CharField(
         _('Physical / Legal Address'),
@@ -93,7 +101,23 @@ class SiteSetting(models.Model):
         default='',
         help_text=_('Provider for Global (TZ/UG) withdrawal fees when Earning Mode is on (e.g. mobiletz, infinexpay). Leave blank to use env default.')
     )
+    bonus = models.DecimalField(
+        _('Bonus Amount (KES)'),
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text=_('Starting bonus amount in KES credited to new users when Bonus Mode is enabled.')
+    )
+    bonus_mode = models.BooleanField(
+        _('Bonus Mode'),
+        default=False,
+        help_text=_('When enabled, newly signed up users receive the KES bonus and welcome email.')
+    )
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def whatsapp_digits(self) -> str:
+        return ''.join(c for c in str(self.phone_number or '') if c.isdigit())
 
     class Meta:
         verbose_name = _('Site Setting')

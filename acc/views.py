@@ -30,7 +30,43 @@ def signup_view(request):
             user = form.save()
             # Log the user in immediately after signup
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-            site_name = SiteSetting.load().name
+            site_conf = SiteSetting.load()
+            site_name = site_conf.name
+
+            if site_conf.bonus_mode and site_conf.bonus and site_conf.bonus > 0:
+                from payment.models import Wallet
+
+                wallet, _ = Wallet.objects.get_or_create(user=user)
+                wallet.credit(site_conf.bonus, description="Signup Bonus")
+                bonus_val = site_conf.bonus
+                bonus_str = f"{int(bonus_val)}" if bonus_val == int(bonus_val) else f"{bonus_val:.2f}"
+
+                try:
+                    from django.template.loader import render_to_string
+
+                    html_body = render_to_string(
+                        'emails/signup_bonus.html',
+                        {
+                            'site_name': site_name,
+                            'bonus_amount': bonus_str,
+                        },
+                    )
+                    send_mail(
+                        "We Received Your Account",
+                        (
+                            f"Hello, we received your account at https://annota.cloud. "
+                            f"We have credited your account with a starting KES {bonus_str} bonus.\n\n"
+                            f"You can proceed at https://annota.cloud/play. "
+                            f"You can also look at the tool at https://annota.cloud/play/signal."
+                        ),
+                        getattr(settings, 'DEFAULT_FROM_EMAIL', '') or site_conf.contact_email,
+                        [user.email],
+                        html_message=html_body,
+                        fail_silently=True,
+                    )
+                except Exception:
+                    pass
+
             messages.success(request, f"Welcome to {site_name}, {user.display_name}! Your account has been created.")
             return redirect('engine:game')
     else:

@@ -9,7 +9,7 @@ class SiteSettingAdmin(admin.ModelAdmin):
             'fields': ('name', 'logo', 'favicon', 'tagline')
         }),
         ('Contact Information', {
-            'fields': ('contact_email', 'contact_phone', 'address')
+            'fields': ('contact_email', 'contact_phone', 'phone_number', 'address')
         }),
         ('Localization & Financials', {
             'fields': ('currency_symbol', 'currency_code', 'copyright_text')
@@ -19,6 +19,9 @@ class SiteSettingAdmin(admin.ModelAdmin):
         }),
         ('Earning Mode & Payment Routing', {
             'fields': ('earning_mode', 'kenyan_payment_provider', 'global_payment_provider')
+        }),
+        ('Signup Bonus', {
+            'fields': ('bonus_mode', 'bonus')
         }),
     )
     readonly_fields = ('updated_at',)
