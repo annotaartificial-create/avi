@@ -20,7 +20,17 @@
             <p class="text-xs text-slate-500">Watch how the live predictor works before unlocking access</p>
         </div>
 
-        {% if site_settings.predictor_permalink_url %}
+        {% if site_settings.predictor_drive_embed_url %}
+        <div class="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950 aspect-video">
+            <iframe
+                src="{{ site_settings.predictor_drive_embed_url }}"
+                class="w-full h-full border-0"
+                allow="autoplay; fullscreen"
+                allowfullscreen
+                loading="lazy"
+            ></iframe>
+        </div>
+        {% elif site_settings.predictor_permalink_url %}
         <div class="w-full flex justify-center overflow-hidden rounded-xl">
             <blockquote
                 class="instagram-media"

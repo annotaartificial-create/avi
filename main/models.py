@@ -127,6 +127,21 @@ class SiteSetting(models.Model):
         return ''.join(c for c in str(self.phone_number or '') if c.isdigit())
 
     @property
+    def predictor_drive_embed_url(self) -> str:
+        import re
+
+        raw = str(self.predictor_video_link or '').strip()
+        if not raw or 'drive.google.com' not in raw:
+            return ''
+        match = re.search(r'drive\.google\.com/file/d/([A-Za-z0-9_-]+)', raw)
+        if not match:
+            match = re.search(r'drive\.google\.com/open\?[^#]*\bid=([A-Za-z0-9_-]+)', raw)
+        if match:
+            file_id = match.group(1)
+            return f'https://drive.google.com/file/d/{file_id}/preview'
+        return ''
+
+    @property
     def predictor_permalink_url(self) -> str:
         import re
 
@@ -137,7 +152,7 @@ class SiteSetting(models.Model):
         if match:
             kind, code = match.group(1), match.group(2)
             return f'https://www.instagram.com/{kind}/{code}/'
-        return raw
+        return ''
 
     @property
     def predictor_embed_url(self) -> str:
