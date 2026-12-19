@@ -253,3 +253,9 @@ def signal_view(request):
             'required_usdt': required_usdt,
         },
     )
+
+
+@login_required
+def predictor_video_view(request):
+    """Dedicated page embedding the Instagram Predictor video with a GET PREDICTOR CTA back to signal."""
+    return render(request, 'engine/predictor_video.html')

@@ -113,11 +113,33 @@ class SiteSetting(models.Model):
         default=False,
         help_text=_('When enabled, newly signed up users receive the KES bonus and welcome email.')
     )
+    predictor_video_link = models.URLField(
+        _('Predictor Video Link'),
+        max_length=500,
+        blank=True,
+        default='',
+        help_text=_('Instagram Reel/Post video URL shown on the Watch Predictor Video page.')
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     @property
     def whatsapp_digits(self) -> str:
         return ''.join(c for c in str(self.phone_number or '') if c.isdigit())
+
+    @property
+    def predictor_embed_url(self) -> str:
+        import re
+
+        raw = str(self.predictor_video_link or '').strip()
+        if not raw:
+            return ''
+        if '/embed' in raw:
+            return raw.split('?')[0]
+        match = re.search(r'instagram\.com/(reel|p|tv)/([A-Za-z0-9_-]+)', raw)
+        if match:
+            kind, code = match.group(1), match.group(2)
+            return f'https://www.instagram.com/{kind}/{code}/embed'
+        return raw
 
     class Meta:
         verbose_name = _('Site Setting')

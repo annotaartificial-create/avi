@@ -23,6 +23,9 @@ class SiteSettingAdmin(admin.ModelAdmin):
         ('Signup Bonus', {
             'fields': ('bonus_mode', 'bonus')
         }),
+        ('Predictor Media', {
+            'fields': ('predictor_video_link',)
+        }),
     )
     readonly_fields = ('updated_at',)
 

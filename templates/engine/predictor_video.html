@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictor Video | {{ site_settings.name|default:"Annota" }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-full flex items-center justify-center p-4 text-slate-900">
+    <div class="max-w-md w-full bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="text-center space-y-1">
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900">Predictor Demo Video</h1>
+            <p class="text-xs text-slate-500">Watch how the live predictor works before unlocking access</p>
+        </div>
+
+        {% if site_settings.predictor_embed_url %}
+        <div class="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950">
+            <iframe
+                src="{{ site_settings.predictor_embed_url }}"
+                class="w-full min-h-[480px]"
+                frameborder="0"
+                scrolling="no"
+                allowtransparency="true"
+                allowfullscreen
+            ></iframe>
+        </div>
+        {% else %}
+        <div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+            No predictor video link has been configured yet. Add an Instagram video URL in Django Admin &rarr; Site Settings.
+        </div>
+        {% endif %}
+
+        <div class="space-y-2 pt-1">
+            <a
+                href="{% url 'engine:signal' %}"
+                class="w-full py-3 rounded-xl bg-[#008f5c] hover:bg-[#047857] text-white font-extrabold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-sm"
+            >
+                <i data-lucide="radio" class="w-4 h-4"></i>
+                <span>GET PREDICTOR</span>
+            </a>
+
+            <a href="{% url 'engine:game' %}" class="block text-center py-2 text-xs font-semibold text-slate-400 hover:text-slate-700 transition-colors">
+                Back to Cockpit
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+    {% include 'includes/whatsapp_float.html' %}
+</body>
+</html>
