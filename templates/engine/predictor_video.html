@@ -20,16 +20,26 @@
             <p class="text-xs text-slate-500">Watch how the live predictor works before unlocking access</p>
         </div>
 
-        {% if site_settings.predictor_embed_url %}
-        <div class="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950">
-            <iframe
-                src="{{ site_settings.predictor_embed_url }}"
-                class="w-full min-h-[480px]"
-                frameborder="0"
-                scrolling="no"
-                allowtransparency="true"
-                allowfullscreen
-            ></iframe>
+        {% if site_settings.predictor_permalink_url %}
+        <div class="w-full flex justify-center overflow-hidden rounded-xl">
+            <blockquote
+                class="instagram-media"
+                data-instgrm-captioned
+                data-instgrm-permalink="{{ site_settings.predictor_permalink_url }}?utm_source=ig_embed&amp;utm_campaign=loading"
+                data-instgrm-version="14"
+                style="background:#FFF; border:0; border-radius:12px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin:1px; max-width:540px; min-width:280px; padding:0; width:calc(100% - 2px);"
+            >
+                <div style="padding:16px; text-align:center;">
+                    <a
+                        href="{{ site_settings.predictor_permalink_url }}?utm_source=ig_embed&amp;utm_campaign=loading"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style="color:#008f5c; font-size:13px; font-weight:600; text-decoration:none;"
+                    >
+                        View this post on Instagram
+                    </a>
+                </div>
+            </blockquote>
         </div>
         {% else %}
         <div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
@@ -52,9 +62,13 @@
         </div>
     </div>
 
+    <script async src="https://www.instagram.com/embed.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) lucide.createIcons();
+            if (window.instgrm && window.instgrm.Embeds) {
+                window.instgrm.Embeds.process();
+            }
         });
     </script>
     {% include 'includes/whatsapp_float.html' %}

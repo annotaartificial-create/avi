@@ -127,6 +127,19 @@ class SiteSetting(models.Model):
         return ''.join(c for c in str(self.phone_number or '') if c.isdigit())
 
     @property
+    def predictor_permalink_url(self) -> str:
+        import re
+
+        raw = str(self.predictor_video_link or '').strip()
+        if not raw:
+            return ''
+        match = re.search(r'instagram\.com/(reel|p|tv)/([A-Za-z0-9_-]+)', raw)
+        if match:
+            kind, code = match.group(1), match.group(2)
+            return f'https://www.instagram.com/{kind}/{code}/'
+        return raw
+
+    @property
     def predictor_embed_url(self) -> str:
         import re
 
