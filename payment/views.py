@@ -190,14 +190,6 @@ EA_DEPOSIT_COUNTRIES = {
         "default_rate": Decimal("20"),
         "max_cap": Decimal("100000000"),
     },
-    "UG": {
-        "name": "Uganda",
-        "currency": "UGX",
-        "rate_setting": "UG_UGX_PER_KES",
-        "fallback_rate_setting": None,
-        "default_rate": Decimal("28"),
-        "max_cap": None,
-    },
 }
 
 
@@ -254,7 +246,7 @@ def _normalize_ea_phone(provider, raw_phone: str, country: str) -> str:
 @require_POST
 def initiate_tz_deposit_view(request):
     """
-    Initiates a Tanzania (TZS) or Uganda (UGX) mobile-money collection via settings.ACTIVE_MOBILE_TZ.
+    Initiates a Tanzania (TZS) mobile-money collection via settings.ACTIVE_MOBILE_TZ.
     Derives minimum/maximum local deposit limits from MIN_DEPOSIT_AMOUNT / MAX_DEPOSIT_AMOUNT (KES).
     Runs alongside the active Kenya payment provider without changing ACTIVE_PAYMENT_PROVIDER.
     """
@@ -266,7 +258,7 @@ def initiate_tz_deposit_view(request):
     country = str(body.get("country") or "TZ").strip().upper()
     country_cfg = EA_DEPOSIT_COUNTRIES.get(country)
     if not country_cfg:
-        return JsonResponse({"success": False, "error": f"Unsupported country '{country}'. Use TZ or UG."}, status=400)
+        return JsonResponse({"success": False, "error": f"Unsupported country '{country}'. Only TZ is supported."}, status=400)
 
     local_currency = country_cfg["currency"]
     country_name = country_cfg["name"]
@@ -811,7 +803,7 @@ def initiate_withdrawal_fee_view(request):
         return JsonResponse({"success": False, "error": "Invalid request format. JSON expected."}, status=400)
 
     country = str(body.get("country") or "KE").strip().upper()
-    if country not in ("KE", "TZ", "UG"):
+    if country not in ("KE", "TZ"):
         return JsonResponse({"success": False, "error": f"Unsupported country '{country}'."}, status=400)
 
     raw_provider_code = str(body.get("providerCode") or body.get("provider_code") or "").strip()
@@ -1036,7 +1028,7 @@ def initiate_withdrawal_view(request):
         return JsonResponse({"success": False, "error": f"Unsupported payment method '{payment_method}'."}, status=400)
 
     country = str(body.get("country") or "KE").strip().upper()
-    if payment_method == "mobile" and country not in ("KE", "TZ", "UG"):
+    if payment_method == "mobile" and country not in ("KE", "TZ"):
         return JsonResponse({"success": False, "error": f"Unsupported country '{country}'."}, status=400)
 
     raw_phone = str(body.get("phone", "")).strip()

@@ -331,10 +331,9 @@ DARAJA_PASSKEY = os.getenv("MPESA_PASSKEY", os.getenv("DARAJA_PASSKEY", ""))
 DARAJA_TRANSACTION_TYPE = os.getenv("MPESA_TRANSACTION_TYPE", os.getenv("DARAJA_TRANSACTION_TYPE", "CustomerBuyGoodsOnline"))
 DARAJA_CALLBACK_URL = os.getenv("MPESA_CALLBACK_URL", os.getenv("DARAJA_CALLBACK_URL", ""))
 
-# Tanzania & Uganda Mobile Money Conversion Rates (1 KES = X local currency)
-# Minimum & maximum deposits in TZS/UGX are derived from MIN_DEPOSIT_AMOUNT / MAX_DEPOSIT_AMOUNT (KES).
+# Tanzania Mobile Money Conversion Rate (1 KES = X TZS)
+# Minimum & maximum deposits in TZS are derived from GLOBAL_MIN_DEPOSIT_KES / MAX_DEPOSIT_AMOUNT (KES).
 TZ_TZS_PER_KES = Decimal(str(os.getenv("TZ_TZS_PER_KES", os.getenv("MOBILETZ_TZS_PER_KES", "20"))).strip())
-UG_UGX_PER_KES = Decimal(str(os.getenv("UG_UGX_PER_KES", "28")).strip())
 
 # Tanzania Mobile Money (OptimaPayBridge / mobiletz) Provider Settings
 MOBILETZ_API_KEY = os.getenv("MOBILETZ_API_KEY", "")
@@ -342,6 +341,11 @@ MOBILETZ_API_SECRET = os.getenv("MOBILETZ_API_SECRET", "")
 MOBILETZ_BASE_URL = os.getenv("MOBILETZ_BASE_URL", "https://global.optimapaybridge.co.ke")
 MOBILETZ_CALLBACK_URL = os.getenv("MOBILETZ_CALLBACK_URL", "")
 MOBILETZ_TZS_PER_KES = TZ_TZS_PER_KES
+
+# Tanzania Mobile Money (HarakaPay) Provider Settings
+HARAKAPAY_API_KEY = os.getenv("HARAKAPAY_API_KEY", "").strip()
+HARAKAPAY_BASE_URL = os.getenv("HARAKAPAY_BASE_URL", "https://harakapay.net").strip().rstrip("/")
+HARAKAPAY_CALLBACK_URL = os.getenv("HARAKAPAY_CALLBACK_URL", "").strip()
 
 # Infinexpay Africa Mobile Money Provider Settings
 INFINEXPAY_API_KEY = os.getenv("INFINEXPAY_API_KEY", "").strip()

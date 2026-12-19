@@ -495,7 +495,7 @@
                     </button>
                 </div>
 
-                <!-- TAB 2: GLOBAL (TANZANIA / UGANDA) -->
+                <!-- TAB 2: GLOBAL (TANZANIA) -->
                 <div id="deposit-panel-global" role="tabpanel" aria-labelledby="deposit-tab-global" class="hidden space-y-3">
                     <!-- Country Selector Dropdown -->
                     <div>
@@ -508,7 +508,6 @@
                             class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-[#28a909] focus:bg-white transition-all shadow-2xs cursor-pointer"
                         >
                             <option value="TZ">🇹🇿 Tanzania (TZS)</option>
-                            <option value="UG">🇺🇬 Uganda (UGX)</option>
                         </select>
                     </div>
 
@@ -818,7 +817,6 @@
                             class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-slate-800 focus:bg-white transition-all shadow-2xs cursor-pointer"
                         >
                             <option value="TZ">🇹🇿 Tanzania (TZS)</option>
-                            <option value="UG">🇺🇬 Uganda (UGX)</option>
                         </select>
                     </div>
 
@@ -1167,16 +1165,6 @@
                 rate: parseFloat('{{ tz_tzs_per_kes|default:20 }}') || 20,
                 min: parseFloat('{{ min_deposit_tzs|default:10000 }}') || 10000,
                 max: parseFloat('{{ max_deposit_tzs|default:100000000 }}') || 100000000,
-                needsNetwork: false,
-            },
-            UG: {
-                name: 'Uganda',
-                currency: 'UGX',
-                dial: '+256',
-                placeholder: '7XXXXXXXX',
-                rate: parseFloat('{{ ug_ugx_per_kes|default:28 }}') || 28,
-                min: parseFloat('{{ min_deposit_ugx|default:14000 }}') || 14000,
-                max: parseFloat('{{ max_deposit_ugx|default:4200000 }}') || 4200000,
                 needsNetwork: false,
             },
         };

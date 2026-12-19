@@ -48,14 +48,9 @@ def site_settings(request):
     tz_rate = getattr(settings, 'TZ_TZS_PER_KES', getattr(settings, 'MOBILETZ_TZS_PER_KES', Decimal('20')))
     if tz_rate <= 0:
         tz_rate = Decimal('20')
-    ug_rate = getattr(settings, 'UG_UGX_PER_KES', Decimal('28'))
-    if ug_rate <= 0:
-        ug_rate = Decimal('28')
 
     min_dep_tzs = int((global_min_kes * tz_rate).to_integral_value(rounding=ROUND_CEILING))
     max_dep_tzs = min(int((max_dep * tz_rate).to_integral_value(rounding=ROUND_CEILING)), 100000000)
-    min_dep_ugx = int((global_min_kes * ug_rate).to_integral_value(rounding=ROUND_CEILING))
-    max_dep_ugx = int((max_dep * ug_rate).to_integral_value(rounding=ROUND_CEILING))
 
     min_wth_env = (os.getenv('MIN_WITHDRAWAL_AMOUNT', '') or os.getenv('MINIMUM_WITHDRAWAL', '')).strip()
     if min_wth_env:
@@ -85,11 +80,8 @@ def site_settings(request):
         'min_deposit_amount': min_dep,
         'max_deposit_amount': max_dep,
         'tz_tzs_per_kes': tz_rate,
-        'ug_ugx_per_kes': ug_rate,
         'min_deposit_tzs': min_dep_tzs,
         'max_deposit_tzs': max_dep_tzs,
-        'min_deposit_ugx': min_dep_ugx,
-        'max_deposit_ugx': max_dep_ugx,
         'mobiletz_tzs_per_kes': tz_rate,
         'mobiletz_min_deposit_tzs': min_dep_tzs,
         'mobiletz_max_deposit_tzs': max_dep_tzs,
