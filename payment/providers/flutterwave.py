@@ -76,6 +76,10 @@ class FlutterwaveProvider(BasePaymentProvider):
             getattr(settings, "FLUTTERWAVE_REDIRECT_URL", "").strip()
             or os.getenv("FLUTTERWAVE_REDIRECT_URL", "").strip()
         )
+        payment_options = (
+            getattr(settings, "FLUTTERWAVE_PAYMENT_OPTIONS", "").strip()
+            or os.getenv("FLUTTERWAVE_PAYMENT_OPTIONS", "").strip()
+        )
 
         if not secret_key:
             raise PaymentProviderError("FLUTTERWAVE_SECRET_KEY is missing or not configured in settings/.env")
@@ -86,6 +90,7 @@ class FlutterwaveProvider(BasePaymentProvider):
             "secret_hash": secret_hash,
             "base_url": base_url,
             "redirect_url": redirect_url,
+            "payment_options": payment_options,
         }
 
     @classmethod
@@ -175,6 +180,8 @@ class FlutterwaveProvider(BasePaymentProvider):
                 "description": clean_desc,
             },
         }
+        if creds["payment_options"]:
+            payload["payment_options"] = creds["payment_options"]
 
         headers = {
             "Authorization": f"Bearer {creds['secret_key']}",
@@ -247,9 +254,9 @@ class FlutterwaveProvider(BasePaymentProvider):
             msg = str(data.get("message") or "").lower()
             if "no transaction" in msg or "not found" in msg or resp.status_code == 404:
                 return TransactionStatusResult(
-                    status="pending",
+                    status="rejected",
                     provider_reference=tx_ref,
-                    reason=str(data.get("message") or "Transaction not completed yet"),
+                    reason="Payment was cancelled or not completed on Flutterwave.",
                     raw_response=data,
                 )
 
