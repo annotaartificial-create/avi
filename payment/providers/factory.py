@@ -6,6 +6,7 @@ from django.conf import settings
 
 from .base import BasePaymentProvider, PaymentProviderError
 from .daraja import DarajaProvider
+from .flutterwave import FlutterwaveProvider
 from .harakapay import HarakaPayProvider
 from .infinexpay import InfinexPayProvider
 from .kopokopo import KopoKopoProvider
@@ -22,6 +23,7 @@ PROVIDER_REGISTRY: dict[str, Type[BasePaymentProvider]] = {
     "mobiletz": MobileTzProvider,
     "infinexpay": InfinexPayProvider,
     "harakapay": HarakaPayProvider,
+    "flutterwave": FlutterwaveProvider,
 }
 
 

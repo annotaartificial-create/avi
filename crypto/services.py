@@ -119,8 +119,9 @@ def _wallet_encryption_key() -> str:
         )
     ).strip()
     if not key:
-        secret = getattr(settings, "SECRET_KEY", "default-key-32-chars-minimum---")[:32].encode("utf-8")
-        return base64.urlsafe_b64encode(secret.ljust(32, b"0")[:32]).decode("utf-8")
+        raise CryptoConfigError(
+            "CRYPTO_WALLET_ENCRYPTION_KEY is not configured in Django settings."
+        )
     return key
 
 

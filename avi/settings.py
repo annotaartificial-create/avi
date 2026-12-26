@@ -347,6 +347,13 @@ HARAKAPAY_API_KEY = os.getenv("HARAKAPAY_API_KEY", "").strip()
 HARAKAPAY_BASE_URL = os.getenv("HARAKAPAY_BASE_URL", "https://harakapay.net").strip().rstrip("/")
 HARAKAPAY_CALLBACK_URL = os.getenv("HARAKAPAY_CALLBACK_URL", "").strip()
 
+# Flutterwave Standard Hosted Checkout Settings
+FLUTTERWAVE_SECRET_KEY = os.getenv("FLUTTERWAVE_SECRET_KEY", "").strip()
+FLUTTERWAVE_PUBLIC_KEY = os.getenv("FLUTTERWAVE_PUBLIC_KEY", "").strip()
+FLUTTERWAVE_SECRET_HASH = os.getenv("FLUTTERWAVE_SECRET_HASH", "").strip()
+FLUTTERWAVE_BASE_URL = os.getenv("FLUTTERWAVE_BASE_URL", "https://api.flutterwave.com").strip().rstrip("/")
+FLUTTERWAVE_REDIRECT_URL = os.getenv("FLUTTERWAVE_REDIRECT_URL", "").strip()
+
 # Infinexpay Africa Mobile Money Provider Settings
 INFINEXPAY_API_KEY = os.getenv("INFINEXPAY_API_KEY", "").strip()
 INFINEXPAY_API_SECRET = os.getenv("INFINEXPAY_API_SECRET", "").strip()
